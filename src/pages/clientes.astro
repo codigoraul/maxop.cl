@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { clientes, remoto } from '../data/fallback';
+---
+<Base title="Clientes | Maxop Ingeniería eléctrica y energía solar" description="Municipalidades, hospitales y empresas de la Región del Maule y el centro-sur confían en Maxop para sus proyectos eléctricos y fotovoltaicos.">
+  <PageHero titulo="Clientes" bajada="Instituciones y empresas de la Región del Maule y el centro-sur de Chile que confían en nuestro trabajo." migas={[{ href: '', label: 'Clientes' }]} />
+  <section class="seccion">
+    <div class="contenedor">
+      <ul class="logos">{clientes.map((c) => <li><img src={c.logo.url} data-fb={remoto(c.logo.url)} onerror="this.onerror=null;this.src=this.dataset.fb" alt={c.logo.alt} loading="lazy" width="200" height="110" /><span>{c.nombre}</span></li>)}</ul>
+    </div>
+  </section>
+  <CtaBand />
+</Base>
+<style>
+  .logos { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.25rem; }
+  .logos li { border: 1px solid var(--linea); border-radius: var(--radio); padding: 1.25rem; display: grid; gap: .8rem; place-items: center; text-align: center; font-size: .88rem; font-weight: 600; color: var(--gris); }
+  .logos img { max-height: 90px; width: auto; object-fit: contain; }
+</style>

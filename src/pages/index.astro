@@ -1,0 +1,137 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import HeroSlider from '../components/HeroSlider.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import CtaBand from '../components/CtaBand.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import { getArticulos, getContacto, getServicios } from '../lib/wp';
+import { sectores } from '../data/sectores';
+import { clientes, remoto } from '../data/fallback';
+
+const c = await getContacto();
+const servicios = await getServicios();
+const destacados = servicios.filter((s) => s.destacado).slice(0, 3);
+const articulos = (await getArticulos()).slice(0, 3);
+const iconosSector: Record<string, string> = { 'agroindustria-y-riego': 'hoja', 'plantas-industriales': 'fabrica', 'locales-comerciales': 'tienda' };
+const pasos = [
+  { t: 'Evaluación sin costo', d: 'Analizamos tu boleta, tarifa y espacio disponible en techo o suelo.' },
+  { t: 'Propuesta técnica y financiera', d: 'Dimensionamiento, generación estimada, ROI y plazo de recuperación.' },
+  { t: 'Ingeniería y construcción', d: 'Suministro de equipos, montaje y obras eléctricas con instaladores SEC Clase A.' },
+  { t: 'TE4, Net Billing y monitoreo', d: 'Declaración ante la SEC, conexión con la distribuidora y app de monitoreo.' },
+];
+---
+<Base
+  title="Proyectos fotovoltaicos y paneles solares para empresas en el Maule | Maxop"
+  description="Paneles solares, generación solar y proyectos Net Billing para empresas agrícolas, industriales y comerciales en Talca, Curicó y Linares. Ingeniería SEC Clase A. Evaluación sin costo."
+>
+  <HeroSlider slides={c.slides} />
+
+  <section class="seccion">
+    <div class="contenedor">
+      <div class="encabezado">
+        <span class="antetitulo">Soluciones por sector</span>
+        <h2>Proyectos fotovoltaicos pensados para tu operación</h2>
+        <p>Cada sector consume distinto: el riego en horas de sol, la industria en operación continua y el comercio en horario punta. Diseñamos la planta solar según tu curva de consumo.</p>
+      </div>
+      <div class="grid grid--3">
+        {sectores.map((s) => (
+          <a href={`/energia-solar/${s.slug}/`} class="tarjeta sector">
+            <span class="sector__icono"><Icon name={iconosSector[s.slug] ?? 'sol'} size={28} /></span>
+            <h3>{s.titulo}</h3>
+            <p>{s.bajada}</p>
+            <span class="sector__mas">Ver solución <Icon name="flecha" size={18} /></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion seccion--oscura">
+    <div class="contenedor nb">
+      <div>
+        <span class="antetitulo">Ley de Generación Distribuida</span>
+        <h2>Genera tu propia energía e inyecta los excedentes con Net Billing</h2>
+        <p>Con Net Billing tu empresa consume la energía que producen sus paneles solares y la distribuidora descuenta de tu cuenta la energía que inyectas a la red. Nos encargamos de la ingeniería, la declaración TE4 ante la SEC y todo el trámite con la distribuidora.</p>
+        <a href="/net-billing/" class="btn btn--primario">Cómo funciona el Net Billing <Icon name="flecha" size={18} /></a>
+      </div>
+      <dl class="cifras">
+        <div><dt>25 años</dt><dd>de vida útil proyectada de una planta solar</dd></div>
+        <div><dt>5 a 6 años</dt><dd>plazo típico de recuperación de la inversión</dd></div>
+        <div><dt>300 kW</dt><dd>potencia máxima para conectarse con Net Billing</dd></div>
+        <div><dt>$0</dt><dd>costo de la evaluación técnica y financiera</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="seccion seccion--gris">
+    <div class="contenedor">
+      <div class="encabezado centrado">
+        <span class="antetitulo">Cómo trabajamos</span>
+        <h2>De la boleta de luz a tu planta solar funcionando</h2>
+      </div>
+      <ol class="pasos">
+        {pasos.map((p, i) => <li><span>{String(i + 1).padStart(2, '0')}</span><h3>{p.t}</h3><p>{p.d}</p></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="seccion">
+    <div class="contenedor">
+      <div class="encabezado">
+        <span class="antetitulo">Servicios</span>
+        <h2>Ingeniería eléctrica integral en baja y media tensión</h2>
+        <p>Además de energía solar, resolvemos la instalación eléctrica completa de tu empresa, desde la asesoría hasta la operación y el mantenimiento.</p>
+      </div>
+      <div class="grid grid--3">{destacados.map((s) => <ServiceCard servicio={s} />)}</div>
+      <p class="centrado" style="margin-top:2.5rem;text-align:center"><a href="/servicios/" class="btn btn--borde-oscuro">Ver los {servicios.length} servicios <Icon name="flecha" size={18} /></a></p>
+    </div>
+  </section>
+
+  <section class="seccion seccion--gris">
+    <div class="contenedor">
+      <div class="encabezado centrado"><span class="antetitulo">Confían en nosotros</span><h2>Clientes en la Región del Maule</h2></div>
+      <ul class="logos">{clientes.map((cl) => <li><img src={cl.logo.url} data-fb={remoto(cl.logo.url)} onerror="this.onerror=null;this.src=this.dataset.fb" alt={cl.logo.alt} loading="lazy" width="160" height="90" /></li>)}</ul>
+    </div>
+  </section>
+
+  {articulos.length > 0 && (
+    <section class="seccion">
+      <div class="contenedor">
+        <div class="encabezado"><span class="antetitulo">Artículos</span><h2>Aprende antes de invertir</h2></div>
+        <div class="grid grid--3">
+          {articulos.map((a) => <ArticleCard articulo={a} />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <CtaBand />
+</Base>
+
+<style>
+
+  .sector { text-decoration: none; color: inherit; display: flex; flex-direction: column; }
+  .sector__icono { width: 60px; height: 60px; border-radius: 16px; display: grid; place-items: center; background: var(--verde-50); color: var(--verde-600); margin-bottom: 1.2rem; }
+  .sector p { color: var(--gris); flex: 1; }
+  .sector__mas { display: inline-flex; gap: .4rem; align-items: center; font-weight: 700; color: var(--naranja); }
+
+  .nb { display: grid; grid-template-columns: 1.1fr 1fr; gap: 3.5rem; align-items: center; }
+  .nb p { color: #b5b5b5; margin-bottom: 1.75rem; }
+  .cifras { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 0; }
+  .cifras div { background: var(--tinta-2); border-radius: var(--radio); padding: 1.5rem; border-left: 4px solid var(--verde); }
+  .cifras dt { font-size: 1.75rem; font-weight: 600; color: #fff; line-height: 1.1; }
+  .cifras dd { margin: .4rem 0 0; font-size: .92rem; }
+  @media (max-width: 900px) { .nb { grid-template-columns: 1fr; } }
+
+  .pasos { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1.5rem; }
+  .pasos li { background: #fff; border-radius: var(--radio); padding: 1.75rem; border-top: 4px solid var(--verde); }
+  .pasos span { font-size: 1.75rem; font-weight: 600; color: var(--naranja); line-height: 1; display: block; margin-bottom: .9rem; }
+  .pasos p { color: var(--gris); margin: 0; font-size: .97rem; }
+
+  .logos { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; }
+  .logos li { background: #fff; border-radius: 12px; padding: 1rem; display: grid; place-items: center; aspect-ratio: 16 / 9; border: 1px solid var(--linea); }
+  .logos img { max-height: 70px; width: auto; object-fit: contain; filter: grayscale(1); opacity: .8; transition: .2s; }
+  .logos li:hover img { filter: none; opacity: 1; }
+
+</style>

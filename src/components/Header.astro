@@ -1,0 +1,109 @@
+---
+import Icon from './Icon.astro';
+import { sectores } from '../data/sectores';
+import type { Contacto, Servicio } from '../lib/types';
+interface Props { contacto: Contacto; servicios: Servicio[] }
+const { contacto, servicios } = Astro.props;
+const path = Astro.url.pathname;
+const activo = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+const tel = contacto.telefono.replace(/[^+\d]/g, '');
+---
+<div class="topbar">
+  <div class="contenedor topbar__in">
+    <span><Icon name="pin" size={15} /> {contacto.direccion}, {contacto.comuna}</span>
+    <a href={`mailto:${contacto.email}`}><Icon name="mail" size={15} /> {contacto.email}</a>
+    <a href={`tel:${tel}`}><Icon name="tel" size={15} /> {contacto.telefono}</a>
+    <span class="topbar__redes">
+      {contacto.facebook && <a href={contacto.facebook} aria-label="Facebook" rel="noopener" target="_blank"><Icon name="facebook" size={16} /></a>}
+      {contacto.linkedin && <a href={contacto.linkedin} aria-label="LinkedIn" rel="noopener" target="_blank"><Icon name="linkedin" size={16} /></a>}
+      {contacto.instagram && <a href={contacto.instagram} aria-label="Instagram" rel="noopener" target="_blank"><Icon name="instagram" size={16} /></a>}
+    </span>
+  </div>
+</div>
+<header class="cabecera">
+  <div class="contenedor cabecera__in">
+    <a href="/" class="logo" aria-label="Maxop, ir al inicio">
+      <img src="/img/logo-maxop.png" alt="Maxop Ingeniería y Negocios" width="180" height="53" />
+    </a>
+    <button class="menu-btn" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-principal"><Icon name="menu" /></button>
+    <nav class="nav" id="nav-principal" aria-label="Principal">
+      <a href="/" class:list={{ activo: activo('/') }}>Inicio</a>
+      <div class="nav__grupo">
+      <a href="/energia-solar/" class:list={{ activo: activo('/energia-solar') || activo('/net-billing') }}>Energía solar</a>
+        <button type="button" class="nav__toggle" aria-label="Ver soluciones de energía solar" aria-expanded="false"><Icon name="chevron" size={18} /></button>
+      <div class="nav__sub">
+          {sectores.map((s) => <a href={`/energia-solar/${s.slug}/`}>{s.titulo}</a>)}
+          <a href="/net-billing/">Net Billing para empresas</a>
+      </div>
+      </div>
+      <div class="nav__grupo">
+      <a href="/servicios/" class:list={{ activo: activo('/servicios') }}>Servicios</a>
+        <button type="button" class="nav__toggle" aria-label="Ver servicios" aria-expanded="false"><Icon name="chevron" size={18} /></button>
+      <div class="nav__sub">
+          {servicios.map((s) => <a href={`/servicios/${s.slug}/`}>{s.titulo}</a>)}
+      </div>
+      </div>
+      <a href="/nosotros/" class:list={{ activo: activo('/nosotros') }}>Nosotros</a>
+      <a href="/clientes/" class:list={{ activo: activo('/clientes') }}>Clientes</a>
+      <a href="/articulos/" class:list={{ activo: activo('/articulos') }}>Artículos</a>
+      <a href="/contacto/" class="btn btn--primario nav__cta">Cotizar proyecto</a>
+    </nav>
+  </div>
+</header>
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('.menu-btn');
+  const nav = document.getElementById('nav-principal');
+  btn?.addEventListener('click', () => {
+    const abierto = nav!.classList.toggle('abierto');
+    btn.setAttribute('aria-expanded', String(abierto));
+  });
+  document.querySelectorAll<HTMLButtonElement>('.nav__toggle').forEach((t) => {
+    t.addEventListener('click', () => {
+      const abierto = t.parentElement!.classList.toggle('abierto');
+      t.setAttribute('aria-expanded', String(abierto));
+    });
+  });
+</script>
+
+<style>
+  .topbar { background: var(--verde); color: #fff; font-size: .875rem; }
+  .topbar__in { display: flex; gap: 3rem; align-items: center; min-height: 44px; flex-wrap: wrap; }
+  .topbar a, .topbar span { color: inherit; text-decoration: none; display: inline-flex; gap: .4rem; align-items: center; }
+  .topbar a:hover { opacity: .85; }
+  .topbar__redes { margin-left: auto; gap: .9rem !important; }
+  .cabecera { position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--linea); }
+  .cabecera__in { display: flex; align-items: center; justify-content: space-between; min-height: 100px; padding: 1.25rem 0; }
+  .logo img { height: 46px; width: auto; display: block; }
+  .menu-btn { display: none; background: none; border: 0; cursor: pointer; padding: .5rem; color: var(--tinta); }
+  .nav { display: flex; align-items: center; gap: .25rem; }
+  .nav > a, .nav__grupo > a { padding: .6rem 1.1rem; color: var(--tinta); font-weight: 500; font-size: .9375rem; text-decoration: none; border-radius: 8px; }
+  .nav > a:hover, .nav__grupo > a:hover, .nav a.activo { color: var(--verde-600); }
+  .nav__cta { margin-left: 1.25rem; padding: .65rem 1.15rem !important; color: #fff !important; font-weight: 600 !important; }
+  .nav__grupo { position: relative; }
+  .nav__toggle { display: none; }
+  .nav__sub { position: absolute; top: 100%; left: 0; min-width: 290px; background: #fff; border: 1px solid var(--linea); border-radius: 12px; box-shadow: var(--sombra); padding: .5rem; display: none; }
+  .nav__grupo:hover .nav__sub, .nav__grupo:focus-within .nav__sub { display: block; }
+  .nav__sub a { display: block; padding: .55rem .8rem; border-radius: 8px; color: var(--texto); text-decoration: none; font-size: .92rem; }
+  .nav__sub a:hover { background: var(--verde-50); color: var(--verde-600); }
+  @media (max-width: 1200px) { .nav > a, .nav__grupo > a { padding: .6rem .7rem; } .nav__cta { margin-left: .5rem; } }
+  @media (max-width: 1024px) {
+    .topbar span:first-child { display: none; }
+    .topbar__in { gap: 1.5rem; }
+    .cabecera__in { min-height: 64px; padding: .5rem 0; }
+    .logo img { height: 34px; }
+    .menu-btn { display: block; }
+    .nav:not(.abierto) { display: none; }
+    .nav.abierto { position: absolute; left: 0; right: 0; top: 100%; flex-direction: column; align-items: stretch; gap: 0; background: #fff; padding: .5rem 1.25rem 1.25rem; border-bottom: 1px solid var(--linea); box-shadow: var(--sombra); max-height: calc(100vh - 110px); overflow: auto; }
+    .nav > a, .nav__grupo > a { display: block; padding: .8rem 0; border-bottom: 1px solid var(--linea); border-radius: 0; }
+    .nav__grupo { display: grid; grid-template-columns: 1fr auto; }
+    .nav__toggle { display: grid; place-items: center; width: 44px; background: none; border: 0; border-bottom: 1px solid var(--linea); color: var(--gris); cursor: pointer; }
+    .nav__toggle :global(svg) { transition: transform .2s; }
+    .nav__grupo.abierto .nav__toggle :global(svg) { transform: rotate(180deg); }
+    .nav__sub { grid-column: 1 / -1; position: static; display: none; border: 0; box-shadow: none; padding: .25rem 0 .5rem .75rem; min-width: 0; }
+    .nav__grupo:hover .nav__sub, .nav__grupo:focus-within .nav__sub { display: none; }
+    .nav__grupo.abierto .nav__sub { display: block; }
+    .nav__sub a { font-size: .9rem; padding: .5rem .5rem; }
+    .nav > a.nav__cta { display: flex; justify-content: center; margin: 1rem 0 0; border-radius: 999px; border-bottom: 0; padding: .8rem 1rem !important; }
+  }
+  @media (max-width: 640px) { .topbar__in { gap: 1rem; font-size: .8125rem; min-height: 40px; } .topbar a[href^="mailto"] { display: none; } }
+</style>

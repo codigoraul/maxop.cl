@@ -1,0 +1,110 @@
+---
+/**
+ * Formulario de cotización B2B. Pide consumo, tarifa y comuna (criterio del cliente)
+ * para filtrar consultas pequeñas. Envía a WordPress: /wp-json/maxop/v1/cotizacion,
+ * que manda el correo al email configurado en "Datos de contacto".
+ */
+import { formEndpoint } from '../lib/wp';
+import Icon from './Icon.astro';
+interface Props { titulo?: string; compacto?: boolean }
+const { titulo = 'Cotiza tu proyecto solar', compacto = false } = Astro.props;
+const tarifas = ['BT1', 'BT2', 'BT3', 'BT4.1', 'BT4.2', 'BT4.3', 'AT2', 'AT3', 'AT4.1', 'AT4.2', 'AT4.3', 'No sé'];
+const comunas = ['Talca', 'Curicó', 'Linares', 'Constitución', 'Cauquenes', 'Parral', 'San Javier', 'Molina', 'Longaví', 'Retiro', 'Colbún', 'Yerbas Buenas', 'Villa Alegre', 'San Clemente', 'Maule', 'Pelarco', 'Sagrada Familia', 'Teno', 'Romeral', 'Rauco', 'Otra comuna del Maule', 'Otra región'];
+---
+<form class:list={['cotizar', { 'cotizar--compacto': compacto }]} data-endpoint={formEndpoint} novalidate>
+  <div class="cotizar__head">
+    <span class="cotizar__ico"><Icon name="sol" size={22} /></span>
+    <div>
+      <p class="cotizar__titulo">{titulo}</p>
+      <p class="cotizar__sub">Respuesta en 1 día hábil · Sin compromiso</p>
+    </div>
+  </div>
+  <div class="cotizar__grid">
+    <label><span>Nombre*</span><input name="nombre" required autocomplete="name" placeholder="Tu nombre" /></label>
+    <label><span>Empresa*</span><input name="empresa" required autocomplete="organization" placeholder="Razón social" /></label>
+    <label><span>Email*</span><input name="email" type="email" required autocomplete="email" placeholder="nombre@empresa.cl" /></label>
+    <label><span>Teléfono*</span><input name="telefono" type="tel" required autocomplete="tel" placeholder="+56 9" /></label>
+    <label><span>Consumo mensual*</span><input name="consumo" required placeholder="kWh o $ por mes" /></label>
+    <label><span>Tarifa</span>
+      <select name="tarifa"><option value="">BT1, BT4.3…</option>{tarifas.map((t) => <option>{t}</option>)}</select>
+    </label>
+    <label class:list={[{ 'cotizar__full': compacto }]}><span>Comuna del proyecto*</span>
+      <select name="comuna" required><option value="">Selecciona</option>{comunas.map((c) => <option>{c}</option>)}</select>
+    </label>
+    {!compacto && (
+      <label><span>Sector</span>
+        <select name="sector"><option value="">Selecciona</option><option>Agroindustria / riego</option><option>Industria</option><option>Comercio / oficinas</option><option>Institución pública</option><option>Otro</option></select>
+      </label>
+    )}
+    {!compacto && <label class="cotizar__full"><span>Cuéntanos tu proyecto</span><textarea name="mensaje" rows="3" placeholder="Techo o terreno, superficie aproximada, plazos…"></textarea></label>}
+    <!-- Trampa anti-spam: los humanos no la ven -->
+    <label class="sr-only" aria-hidden="true">No llenar<input name="web" tabindex="-1" autocomplete="off" /></label>
+  </div>
+  <button class="btn btn--primario" type="submit">Solicitar evaluación gratis <Icon name="flecha" size={18} /></button>
+  <p class="cotizar__estado" role="status" aria-live="polite"></p>
+  <p class="cotizar__nota"><Icon name="escudo" size={14} /> Ten a mano tu última boleta de luz. Tus datos no se comparten.</p>
+</form>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('form.cotizar').forEach((form) => {
+    const estado = form.querySelector<HTMLElement>('.cotizar__estado')!;
+    const boton = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!form.checkValidity()) {
+        estado.textContent = 'Completa los campos marcados con *.';
+        estado.dataset.tipo = 'error';
+        form.reportValidity();
+        return;
+      }
+      boton.disabled = true;
+      estado.textContent = 'Enviando…';
+      estado.dataset.tipo = '';
+      try {
+        const datos = Object.fromEntries(new FormData(form));
+        const res = await fetch(form.dataset.endpoint!, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...datos, pagina: location.pathname }),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(json.message || 'Error al enviar');
+        form.reset();
+        estado.textContent = '¡Gracias! Recibimos tu solicitud y te contactaremos pronto.';
+        estado.dataset.tipo = 'ok';
+      } catch {
+        estado.textContent = 'No pudimos enviar el formulario. Escríbenos por WhatsApp o a nuestro correo.';
+        estado.dataset.tipo = 'error';
+      } finally {
+        boton.disabled = false;
+      }
+    });
+  });
+</script>
+
+<style>
+  .cotizar { background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 24px 60px -24px rgba(0,0,0,.55); color: var(--texto); border-top: 4px solid var(--naranja); }
+  .cotizar__head { display: flex; gap: .85rem; align-items: center; padding: 1.1rem 1.4rem; background: var(--verde-50); border-bottom: 1px solid var(--linea); }
+  .cotizar__ico { flex: none; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--verde); color: #fff; }
+  .cotizar__titulo { margin: 0; font-weight: 600; font-size: 1.1rem; color: var(--tinta); line-height: 1.25; }
+  .cotizar__sub { margin: .1rem 0 0; font-size: .8rem; color: var(--verde-600); font-weight: 600; }
+  .cotizar__grid { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem .75rem; padding: 1.2rem 1.4rem .4rem; }
+  .cotizar__full { grid-column: 1 / -1; }
+  .cotizar label { display: grid; gap: .25rem; }
+  .cotizar label > span { font-size: .72rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--gris); }
+  .cotizar input, .cotizar select, .cotizar textarea { font: inherit; font-size: .93rem; padding: .6rem .75rem; height: 42px; border: 1.5px solid var(--linea); border-radius: 10px; background: #fff; width: 100%; color: var(--tinta); transition: border-color .15s, box-shadow .15s; }
+  .cotizar textarea { height: auto; resize: vertical; }
+  .cotizar select { appearance: none; padding-right: 2rem; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235d6b64' stroke-width='3'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right .75rem center; }
+  .cotizar select:invalid, .cotizar select option[value=''] { color: #8a968f; }
+  .cotizar input::placeholder, .cotizar textarea::placeholder { color: #9aa6a0; }
+  .cotizar input:focus, .cotizar select:focus, .cotizar textarea:focus { outline: none; border-color: var(--verde); box-shadow: 0 0 0 3px rgba(20,160,60,.15); }
+  .cotizar button { width: calc(100% - 2.8rem); margin: .8rem 1.4rem 0; justify-content: center; }
+  .cotizar button[disabled] { opacity: .6; cursor: wait; }
+  .cotizar__estado { margin: .6rem 1.4rem 0; font-weight: 600; font-size: .9rem; min-height: 1.2em; }
+  .cotizar__estado:empty { display: none; }
+  .cotizar__estado[data-tipo='ok'] { color: var(--verde-600); }
+  .cotizar__estado[data-tipo='error'] { color: #c0392b; }
+  .cotizar__nota { display: flex; gap: .4rem; align-items: center; font-size: .78rem; color: var(--gris); margin: .7rem 1.4rem 1.2rem; }
+  .cotizar__nota :global(svg) { color: var(--verde); flex: none; }
+  @media (max-width: 440px) { .cotizar__grid { grid-template-columns: 1fr; } }
+</style>

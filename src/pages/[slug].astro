@@ -1,0 +1,38 @@
+---
+/** Artículos en la raíz (/slug/), igual que en el sitio anterior, para no perder posicionamiento. */
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CajaCta from '../components/CajaCta.astro';
+import { getArticulos } from '../lib/wp';
+import type { Articulo } from '../lib/types';
+
+export async function getStaticPaths() {
+  const reservados = ['servicios', 'energia-solar', 'net-billing', 'nosotros', 'clientes', 'contacto', 'articulos', 'admin', '404'];
+  return (await getArticulos())
+    .filter((a) => !reservados.includes(a.slug))
+    .map((a) => ({ params: { slug: a.slug }, props: { articulo: a } }));
+}
+interface Props { articulo: Articulo }
+const { articulo: a } = Astro.props;
+const fecha = a.fecha ? new Date(a.fecha).toLocaleDateString('es-CL', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+const schema = [{
+  '@context': 'https://schema.org', '@type': 'Article', headline: a.titulo, datePublished: a.fecha,
+  image: a.imagen?.url, author: { '@id': 'https://maxop.cl/#empresa' }, publisher: { '@id': 'https://maxop.cl/#empresa' },
+}];
+---
+<Base title={`${a.titulo} | Maxop`} description={a.extracto.slice(0, 160)} image={a.imagen?.url} schema={schema}>
+  <PageHero compacto titulo={a.titulo} imagen={a.imagen?.url} migas={[{ href: '/articulos/', label: 'Artículos' }, { href: '', label: a.titulo }]}>
+    {fecha && <time datetime={a.fecha}>{fecha}</time>}
+  </PageHero>
+  <section class="seccion">
+    <div class="contenedor art">
+      <article class="contenido-wp" set:html={a.contenido} />
+      <aside><CajaCta /></aside>
+    </div>
+  </section>
+</Base>
+<style>
+  .art { display: grid; grid-template-columns: 1.6fr 1fr; gap: 3rem; align-items: start; }
+  .art aside { position: sticky; top: 100px; }
+  @media (max-width: 960px) { .art { grid-template-columns: 1fr; } .art aside { position: static; } }
+</style>

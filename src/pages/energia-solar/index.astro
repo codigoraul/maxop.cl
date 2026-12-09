@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { sectores } from '../../data/sectores';
+const iconos: Record<string, string> = { 'agroindustria-y-riego': 'hoja', 'plantas-industriales': 'fabrica', 'locales-comerciales': 'tienda' };
+---
+<Base title="Energía solar y paneles solares para empresas en la Región del Maule | Maxop" description="Proyectos fotovoltaicos para agroindustria, plantas industriales y comercio en Talca, Curicó y Linares. Generación solar con Net Billing y certificación SEC.">
+  <PageHero titulo="Energía solar para empresas en la Región del Maule" bajada="Diseñamos y construimos proyectos fotovoltaicos a la medida de cada sector productivo, con retorno de inversión calculado sobre tu consumo real." migas={[{ href: '', label: 'Energía solar' }]} imagen="/img/wp/2025/07/instalacion-electrica-para-su-proyecto.jpg" />
+  <section class="seccion">
+    <div class="contenedor grid grid--3">
+      {sectores.map((s) => (
+        <a href={`/energia-solar/${s.slug}/`} class="tarjeta sec">
+          <span class="sec__i"><Icon name={iconos[s.slug] ?? 'sol'} size={28} /></span>
+          <h2>{s.titulo}</h2>
+          <p>{s.bajada}</p>
+          <ul>{s.beneficios.map((b) => <li><Icon name="check" size={16} /> {b}</li>)}</ul>
+        </a>
+      ))}
+    </div>
+  </section>
+  <CtaBand />
+</Base>
+<style>
+  .sec { text-decoration: none; color: inherit; }
+  .sec h2 { font-size: 1.3rem; }
+  .sec p { color: var(--gris); }
+  .sec__i { width: 60px; height: 60px; border-radius: 16px; display: grid; place-items: center; background: var(--verde-50); color: var(--verde-600); margin-bottom: 1.2rem; }
+  .sec ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; font-size: .95rem; }
+  .sec li { display: flex; gap: .5rem; align-items: flex-start; }
+  .sec li :global(svg) { color: var(--verde); flex: none; margin-top: .3rem; }
+</style>

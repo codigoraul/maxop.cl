@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CajaCta from '../components/CajaCta.astro';
+import CtaBand from '../components/CtaBand.astro';
+const faqs = [
+  { q: '¿Qué es el Net Billing?', a: 'Es el sistema de facturación neta de la Ley de Generación Distribuida. Tu empresa consume la energía que generan sus paneles solares y la energía que sobra se inyecta a la red; la distribuidora la valoriza y la descuenta de tu cuenta de luz.' },
+  { q: '¿Qué potencia puede tener mi planta solar con Net Billing?', a: 'La ley permite conectar equipos de generación de hasta 300 kW de capacidad instalada por cliente.' },
+  { q: '¿Qué es la declaración TE4?', a: 'Es el trámite ante la Superintendencia de Electricidad y Combustibles (SEC) que declara la instalación fotovoltaica. Debe hacerlo un instalador autorizado, y es requisito para que la distribuidora conecte la planta a la red.' },
+  { q: '¿Cuánto tiempo toma recuperar la inversión?', a: 'Por lo general entre 5 y 6 años, según tu consumo, tarifa y espacio disponible. En la evaluación sin costo te entregamos el cálculo de ROI y plazo de recuperación para tu caso.' },
+  { q: '¿Qué necesito para cotizar?', a: 'Tu última boleta de electricidad y la ubicación donde se instalaría el sistema (techo o terreno).' },
+];
+const schema = [{
+  '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+}];
+---
+<Base title="Proyectos Net Billing para empresas en el Maule | Maxop" description="Cómo funciona el Net Billing (Ley de Generación Distribuida) para empresas: inyección de excedentes, plantas solares hasta 300 kW y declaración TE4 SEC. Proyectos en Talca, Curicó y Linares." schema={schema}>
+  <PageHero titulo="Proyectos Net Billing para empresas" bajada="Genera tu propia energía solar, inyecta los excedentes a la red y baja tu cuenta de luz. Nos encargamos de la ingeniería y de todos los trámites." migas={[{ href: '/energia-solar/', label: 'Energía solar' }, { href: '', label: 'Net Billing' }]} imagen="/img/wp/2025/07/instalacion-electrica-para-su-proyecto.jpg" />
+  <section class="seccion">
+    <div class="contenedor nbp">
+      <div>
+        <h2>Preguntas frecuentes</h2>
+        {faqs.map((f) => (
+          <details class="faq">
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+      <aside><CajaCta /></aside>
+    </div>
+  </section>
+  <CtaBand />
+</Base>
+<style>
+  .nbp { display: grid; grid-template-columns: 1.5fr 1fr; gap: 3rem; align-items: start; }
+  .faq { border: 1px solid var(--linea); border-radius: 12px; margin-bottom: .8rem; background: #fff; }
+  .faq summary { cursor: pointer; padding: 1.1rem 1.25rem; font-weight: 700; color: var(--tinta); list-style: none; display: flex; justify-content: space-between; gap: 1rem; }
+  .faq summary::after { content: '+'; color: var(--naranja); font-size: 1.4rem; line-height: 1; }
+  .faq[open] summary::after { content: '–'; }
+  .faq p { padding: 0 1.25rem 1.1rem; margin: 0; color: var(--gris); }
+  @media (max-width: 960px) { .nbp { grid-template-columns: 1fr; } }
+</style>

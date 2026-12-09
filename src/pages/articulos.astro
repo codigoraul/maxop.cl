@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import { getArticulos } from '../lib/wp';
+const articulos = await getArticulos();
+---
+<Base title="Artículos sobre energía solar y electricidad | Maxop" description="Guías y respuestas sobre paneles solares, Net Billing, calidad de energía y normativa eléctrica para empresas.">
+  <PageHero titulo="Artículos" bajada="Respuestas claras sobre energía solar, Net Billing y normativa eléctrica." migas={[{ href: '', label: 'Artículos' }]} />
+  <section class="seccion"><div class="contenedor grid grid--3">{articulos.map((a) => <ArticleCard articulo={a} />)}</div></section>
+</Base>

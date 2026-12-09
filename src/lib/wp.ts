@@ -1,0 +1,116 @@
+/**
+ * Cliente de la REST API del WordPress headless.
+ * Todo se lee en tiempo de build (sitio estático). Si WordPress no responde o
+ * aún no tiene contenido de un tipo, se usa src/data/fallback.ts para que el build no falle.
+ *
+ * Desde WP se administran: Servicios (CPT `servicio`), Datos de contacto (página de ajustes) y Artículos (Entradas).
+ * El plugin "Maxop Headless" (carpeta /wordpress) agrega al CPT un campo REST `maxop` con los campos extra.
+ */
+import * as fb from '../data/fallback';
+import { articulosMuestra } from '../data/articulos-muestra';
+import type { Articulo, Contacto, Imagen, Servicio } from './types';
+
+const WP_URL = (import.meta.env.WP_URL ?? 'https://maxop.cl/admin').replace(/\/$/, '');
+const API = `${WP_URL}/wp-json`;
+
+const cache = new Map<string, Promise<unknown>>();
+
+async function get<T>(path: string): Promise<T | null> {
+  if (!cache.has(path)) {
+    cache.set(
+      path,
+      (async () => {
+        try {
+          const res = await fetch(`${API}${path}`, { signal: AbortSignal.timeout(15000) });
+          if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+          return (await res.json()) as T;
+        } catch (err) {
+          console.warn(`[wp] No se pudo leer ${path}: ${(err as Error).message}. Uso contenido de respaldo.`);
+          return null;
+        }
+      })(),
+    );
+  }
+  return cache.get(path) as Promise<T | null>;
+}
+
+interface WPItem<M> {
+  slug: string;
+  title: { rendered: string };
+  content: { rendered: string };
+  excerpt?: { rendered: string };
+  date?: string;
+  menu_order?: number;
+  maxop?: M;
+  _embedded?: { 'wp:featuredmedia'?: { source_url: string; alt_text: string }[] };
+}
+
+const strip = (html = '') => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+const decode = (s = '') =>
+  s.replace(/&#8211;/g, '–').replace(/&#8217;/g, '’').replace(/&#8220;|&#8221;/g, '"').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ');
+
+function featured(item: WPItem<unknown>): Imagen | undefined {
+  const m = item._embedded?.['wp:featuredmedia']?.[0];
+  return m?.source_url ? { url: m.source_url, alt: m.alt_text || decode(item.title.rendered) } : undefined;
+}
+
+async function list<M>(type: string): Promise<WPItem<M>[] | null> {
+  return get<WPItem<M>[]>(`/wp/v2/${type}?per_page=100&_embed=wp:featuredmedia&orderby=menu_order&order=asc`);
+}
+
+/* ---------- Servicios ---------- */
+type ServicioMeta = Pick<Servicio, 'resumen' | 'icono' | 'destacado' | 'seoTitulo' | 'seoDescripcion'>;
+export async function getServicios(): Promise<Servicio[]> {
+  const data = await list<ServicioMeta>('servicio');
+  if (!data?.length) return fb.servicios;
+  return data.map((s, i) => ({
+    slug: s.slug,
+    titulo: decode(s.title.rendered),
+    contenido: s.content.rendered,
+    imagen: featured(s),
+    orden: s.menu_order ?? i,
+    resumen: s.maxop?.resumen || strip(s.excerpt?.rendered),
+    icono: s.maxop?.icono || 'rayo',
+    destacado: !!s.maxop?.destacado,
+    seoTitulo: s.maxop?.seoTitulo,
+    seoDescripcion: s.maxop?.seoDescripcion,
+  }));
+}
+
+/* ---------- Datos de contacto y portada (página de ajustes) ---------- */
+export async function getContacto(): Promise<Contacto> {
+  const data = await get<Partial<Contacto>>('/maxop/v1/ajustes');
+  if (!data) return fb.contacto;
+  // Campo vacío en WP => valor de respaldo, así nunca queda un hueco en el sitio.
+  const merged = { ...fb.contacto };
+  for (const [k, v] of Object.entries(data)) {
+    if (v !== '' && v !== null && v !== undefined && !(Array.isArray(v) && v.length === 0)) {
+      (merged as Record<string, unknown>)[k] = v;
+    }
+  }
+  // Diapositiva sin imagen en WP => imagen de respaldo.
+  merged.slides = merged.slides.map((sl, i) => {
+    if (sl.imagen) return sl;
+    const ref = fb.contacto.slides[i] ?? fb.contacto.slides[0];
+    return { ...sl, imagen: ref.imagen, espejo: ref.espejo, posicion: ref.posicion, imagenMovil: ref.imagenMovil };
+  });
+  return merged;
+}
+
+/* ---------- Artículos (Entradas de WP) ---------- */
+export async function getArticulos(): Promise<Articulo[]> {
+  const raw = await get<WPItem<never>[]>('/wp/v2/posts?per_page=100&_embed=wp:featuredmedia');
+  // Se ignora la entrada de ejemplo que trae WordPress al instalarse.
+  const data = raw?.filter((p) => !['hola-mundo', 'hello-world'].includes(p.slug));
+  if (!data?.length) return articulosMuestra;
+  return data.map((p) => ({
+    slug: p.slug,
+    titulo: decode(p.title.rendered),
+    extracto: strip(p.excerpt?.rendered),
+    contenido: p.content.rendered,
+    fecha: p.date ?? '',
+    imagen: featured(p),
+  }));
+}
+
+export const formEndpoint = `${(import.meta.env.PUBLIC_WP_URL ?? WP_URL).replace(/\/$/, '')}/wp-json/maxop/v1/cotizacion`;

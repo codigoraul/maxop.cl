@@ -1,0 +1,32 @@
+---
+import { remoto } from '../data/fallback';
+interface Props { titulo: string; bajada?: string; migas?: { href: string; label: string }[]; imagen?: string; compacto?: boolean }
+const { titulo, bajada, migas = [], imagen, compacto = false } = Astro.props;
+const fondo = imagen ?? '/img/wp/2024/03/title-nosotros.jpg';
+---
+<section class:list={["phero", { "phero--compacto": compacto }]} style={`--img:url('${fondo}'), url('${remoto(fondo)}')`}>
+  <div class="contenedor">
+    <h1>{titulo}</h1>
+    {migas.length > 0 && (
+      <nav class="migas" aria-label="Migas de pan">
+        <a href="/">Inicio</a>{migas.map((m) => <> <span class="sep">›</span> {m.href ? <a href={m.href}>{m.label}</a> : <span>{m.label}</span>}</>)}
+      </nav>
+    )}
+    {bajada && <p>{bajada}</p>}
+    <slot />
+  </div>
+</section>
+<style>
+  .phero { position: relative; display: flex; align-items: center; min-height: clamp(200px, 24vw, 280px); padding: 3rem 0; color: #fff; background: linear-gradient(90deg, rgba(0,0,0,.8) 0%, rgba(0,0,0,.55) 55%, rgba(0,0,0,.35) 100%), var(--img); background-size: cover; background-position: center; background-repeat: no-repeat; background-color: #1b1b1b; }
+  .phero::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: linear-gradient(90deg, var(--verde) 0 70%, var(--naranja) 70% 100%); }
+  .phero h1 { color: #fff; font-size: clamp(1.375rem, .95rem + 1.55vw, 2.25rem); /* 18% menos que --fs-h1 */ text-wrap: balance; max-width: 850px; margin-bottom: .35em; }
+  .phero p { font-size: clamp(.95rem, .9rem + .3vw, 1.1rem); max-width: 680px; color: #e6e6e6; margin: .6rem 0 0; }
+  .phero :global(.migas) { order: 2; color: #cfcfcf; margin: 0; font-size: .9rem; }
+  .phero :global(.migas a) { color: #fff; font-weight: 500; }
+  .phero :global(.migas a:hover) { color: var(--naranja); }
+  .phero--compacto h1 { font-size: clamp(1.375rem, 1.05rem + 1.1vw, 2rem); line-height: 1.25; max-width: 760px; }
+  .phero--compacto :global(.migas) { display: flex; flex-wrap: nowrap; align-items: baseline; gap: .3rem; max-width: 100%; white-space: nowrap; }
+  .phero--compacto :global(.migas > span:last-child) { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .phero :global(time) { display: inline-block; margin-top: .75rem; font-size: .875rem; color: #cfcfcf; letter-spacing: .01em; }
+  .phero .sep { color: var(--naranja); margin: 0 .3rem; }
+</style>

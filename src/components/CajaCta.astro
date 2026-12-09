@@ -1,0 +1,16 @@
+---
+import { getContacto } from '../lib/wp';
+const c = await getContacto();
+---
+<div class="caja-cta">
+  <p class="caja-cta__t">¿Necesitas una cotización?</p>
+  <p>Envíanos tu última boleta de luz y te entregamos una evaluación sin costo.</p>
+  <a href="/contacto/" class="btn btn--primario">Cotizar proyecto</a>
+  <a href={`https://wa.me/${c.whatsapp}`} class="caja-cta__wsp" target="_blank" rel="noopener">o escríbenos por WhatsApp</a>
+</div>
+<style>
+  .caja-cta { background: var(--tinta); color: #d9d9d9; border-radius: var(--radio); padding: 1.75rem; border-top: 4px solid var(--verde); }
+  .caja-cta__t { color: #fff; font-weight: 600; font-size: 1.25rem; margin-bottom: .4rem; }
+  .caja-cta .btn { width: 100%; justify-content: center; margin-top: .4rem; }
+  .caja-cta__wsp { display: block; text-align: center; margin-top: .9rem; color: #fff; font-size: .9rem; }
+</style>

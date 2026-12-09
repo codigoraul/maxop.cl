@@ -1,0 +1,46 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import CajaCta from '../../components/CajaCta.astro';
+import Icon from '../../components/Icon.astro';
+import { getServicios } from '../../lib/wp';
+import type { Servicio } from '../../lib/types';
+
+export async function getStaticPaths() {
+  const servicios = await getServicios();
+  return servicios.map((s) => ({ params: { slug: s.slug }, props: { servicio: s, otros: servicios.filter((o) => o.slug !== s.slug) } }));
+}
+interface Props { servicio: Servicio; otros: Servicio[] }
+const { servicio: s, otros } = Astro.props;
+const schema = [{
+  '@context': 'https://schema.org', '@type': 'Service', name: s.titulo, description: s.resumen,
+  provider: { '@id': 'https://maxop.cl/#empresa' }, areaServed: 'Región del Maule',
+}];
+---
+<Base title={s.seoTitulo || `${s.titulo} en la Región del Maule | Maxop`} description={s.seoDescripcion || s.resumen} image={s.imagen?.url} schema={schema}>
+  <PageHero titulo={s.titulo} bajada={s.resumen} imagen={s.imagen?.url} migas={[{ href: '/servicios/', label: 'Servicios' }, { href: '', label: s.titulo }]} />
+  <section class="seccion">
+    <div class="contenedor det">
+      <article>
+        <div class="contenido-wp" set:html={s.contenido} />
+      </article>
+      <aside>
+        <CajaCta />
+        <nav class="otros" aria-label="Otros servicios">
+          <h3>Otros servicios</h3>
+          <ul>{otros.map((o) => <li><a href={`/servicios/${o.slug}/`}><Icon name={o.icono ?? 'rayo'} size={18} /> {o.titulo}</a></li>)}</ul>
+        </nav>
+      </aside>
+    </div>
+  </section>
+</Base>
+<style>
+  .det { display: grid; grid-template-columns: 1.6fr 1fr; gap: 3rem; align-items: start; }
+  aside { position: sticky; top: 100px; display: grid; gap: 1.5rem; }
+  .otros { background: var(--fondo); border-radius: var(--radio); padding: 1.5rem; }
+  .otros ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .3rem; }
+  .otros a { display: flex; gap: .6rem; align-items: center; padding: .5rem; border-radius: 8px; text-decoration: none; color: var(--texto); font-weight: 600; font-size: .95rem; }
+  .otros a:hover { background: #fff; color: var(--verde-600); }
+  .otros :global(svg) { color: var(--verde); }
+  @media (max-width: 960px) { .det { grid-template-columns: 1fr; } aside { position: static; } }
+</style>

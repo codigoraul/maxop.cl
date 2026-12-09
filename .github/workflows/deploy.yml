@@ -1,0 +1,51 @@
+name: Publicar maxop.cl
+
+# Se publica al hacer push a main, desde la pestaña Actions ("Run workflow")
+# o automáticamente cuando se guarda algo en WordPress (plugin Maxop Headless).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  repository_dispatch:
+    types: [wordpress]
+
+# Si llegan varios cambios seguidos, se publica solo el último.
+concurrency:
+  group: publicar
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build (lee servicios y datos desde WordPress)
+        run: npm run build
+        env:
+          WP_URL: https://maxop.cl/admin
+          PUBLIC_WP_URL: https://maxop.cl/admin
+
+      - name: Subir dist/ a public_html por FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          security: loose
+          local-dir: ./dist/
+          server-dir: ${{ secrets.FTP_SERVER_DIR || './' }}
+          # Nunca tocar el WordPress headless ni lo que no subió este flujo.
+          exclude: |
+            **/.git*
+            **/.git*/**
+            admin/**

@@ -1,0 +1,52 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import CajaCta from '../../components/CajaCta.astro';
+import Icon from '../../components/Icon.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { sectores } from '../../data/sectores';
+import type { Sector } from '../../lib/types';
+
+export function getStaticPaths() {
+  return sectores.map((s) => ({ params: { slug: s.slug }, props: { sector: s } }));
+}
+interface Props { sector: Sector }
+const { sector: s } = Astro.props;
+const otros = sectores.filter((o) => o.slug !== s.slug);
+const schema = [{
+  '@context': 'https://schema.org', '@type': 'Service', serviceType: 'Proyectos fotovoltaicos', name: s.titulo,
+  description: s.seoDescripcion, provider: { '@id': 'https://maxop.cl/#empresa' }, areaServed: 'Región del Maule',
+}];
+---
+<Base title={s.seoTitulo} description={s.seoDescripcion} schema={schema}>
+  <PageHero titulo={s.titulo} bajada={s.bajada} migas={[{ href: '/energia-solar/', label: 'Energía solar' }, { href: '', label: s.nombreCorto }]} imagen="/img/wp/2025/07/instalacion-electrica-para-su-proyecto.jpg" />
+  <section class="seccion">
+    <div class="contenedor land">
+      <div>
+        <div class="contenido-wp" set:html={s.contenido} />
+        <h2 class="land__h">Beneficios para tu empresa</h2>
+        <ul class="land__ben">{s.beneficios.map((b) => <li><Icon name="check" size={20} /> {b}</li>)}</ul>
+        <div class="land__nb">
+          <h3>Ley de Net Billing y certificación SEC</h3>
+          <p>Proyectos de hasta 300 kW pueden inyectar sus excedentes a la red y descontarlos de la cuenta de luz. Nosotros hacemos la declaración TE4 ante la SEC y el trámite con la distribuidora. <a href="/net-billing/">Así funciona el Net Billing</a>.</p>
+        </div>
+        <p class="land__otros">Otras soluciones: {otros.map((o, i) => <>{i > 0 && ' · '}<a href={`/energia-solar/${o.slug}/`}>{o.titulo}</a></>)}</p>
+      </div>
+      <aside><CajaCta /></aside>
+    </div>
+  </section>
+  <CtaBand />
+</Base>
+<style>
+  .land { display: grid; grid-template-columns: 1.5fr 1fr; gap: 3rem; align-items: start; }
+  .land aside { position: sticky; top: 100px; }
+  .land__h { font-size: var(--fs-h2); margin-top: 2rem; }
+  .land__ben { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+  .land__ben li { display: flex; gap: .6rem; background: var(--verde-50); border-radius: 12px; padding: 1rem; font-weight: 600; color: var(--tinta); }
+  .land__ben :global(svg) { color: var(--verde); flex: none; }
+  .land__nb { background: var(--tinta); color: #d9d9d9; border-radius: var(--radio); padding: 1.75rem; margin: 2rem 0; }
+  .land__nb h3 { color: #fff; }
+  .land__nb a { color: var(--naranja); }
+  .land__otros { color: var(--gris); }
+  @media (max-width: 960px) { .land { grid-template-columns: 1fr; } .land aside { position: static; } .land__ben { grid-template-columns: 1fr; } }
+</style>

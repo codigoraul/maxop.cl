@@ -1,0 +1,65 @@
+---
+import Icon from './Icon.astro';
+import { sectores } from '../data/sectores';
+import type { Contacto, Servicio } from '../lib/types';
+interface Props { contacto: Contacto; servicios: Servicio[] }
+const { contacto, servicios } = Astro.props;
+const tel = contacto.telefono.replace(/[^+\d]/g, '');
+const anio = new Date().getFullYear();
+---
+<footer class="pie">
+  <div class="contenedor pie__grid">
+    <div>
+      <img src="/img/logo-maxop-blanco.png" alt="Maxop" width="170" height="50" loading="lazy" class="pie__logo" />
+      <p>Proyectos fotovoltaicos, paneles solares e ingeniería eléctrica certificada SEC Clase A para empresas de la Región del Maule.</p>
+      <div class="pie__redes">
+        {contacto.facebook && <a href={contacto.facebook} aria-label="Facebook" rel="noopener" target="_blank"><Icon name="facebook" size={18} /></a>}
+        {contacto.linkedin && <a href={contacto.linkedin} aria-label="LinkedIn" rel="noopener" target="_blank"><Icon name="linkedin" size={18} /></a>}
+        {contacto.instagram && <a href={contacto.instagram} aria-label="Instagram" rel="noopener" target="_blank"><Icon name="instagram" size={18} /></a>}
+      </div>
+    </div>
+    <div>
+      <h3>Energía solar</h3>
+      <ul>
+        {sectores.map((s) => <li><a href={`/energia-solar/${s.slug}/`}>{s.nombreCorto}</a></li>)}
+        <li><a href="/net-billing/">Net Billing</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Servicios</h3>
+      <ul>{servicios.map((s) => <li><a href={`/servicios/${s.slug}/`}>{s.titulo}</a></li>)}</ul>
+    </div>
+    <div>
+      <h3>Contacto</h3>
+      <ul class="pie__contacto">
+        <li><Icon name="pin" size={17} /> {contacto.direccion}, {contacto.comuna}</li>
+        <li><Icon name="tel" size={17} /> <a href={`tel:${tel}`}>{contacto.telefono}</a></li>
+        <li><Icon name="mail" size={17} /> <a href={`mailto:${contacto.email}`}>{contacto.email}</a></li>
+        <li><Icon name="reloj" size={17} /> {contacto.horario}</li>
+      </ul>
+    </div>
+  </div>
+  <div class="contenedor pie__legal">
+    <span>© {anio} {contacto.empresa}. Todos los derechos reservados.</span>
+    <span class="credito">Foto portada: Unsplash</span>
+    <span>Diseño web: <a href="https://xn--diseopaginas-bkb.cl" rel="noopener" target="_blank">diseñopaginas.cl</a></span>
+  </div>
+</footer>
+<style>
+  .pie { background: var(--tinta); color: #b5b5b5; padding: 4.5rem 0 0; font-size: .95rem; }
+  .pie__grid { display: grid; gap: 2.5rem; grid-template-columns: 1.4fr 1fr 1.2fr 1.3fr; }
+  .pie h3 { color: #fff; font-size: 1rem; margin-bottom: 1rem; }
+  .pie ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .55rem; }
+  .pie a { color: #d9d9d9; text-decoration: none; }
+  .pie a:hover { color: var(--naranja); }
+  .pie__logo { height: 48px; width: auto; margin-bottom: 1.1rem; }
+  .pie__redes { display: flex; gap: .8rem; }
+  .pie__redes a { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--tinta-2); }
+  .pie__contacto li { display: flex; gap: .6rem; align-items: flex-start; }
+  .pie__contacto :global(svg) { flex: none; margin-top: .25rem; color: var(--verde); }
+  .pie__legal { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; border-top: 1px solid var(--tinta-2); margin-top: 3.5rem; padding: 1.4rem 0; font-size: .85rem; }
+  @media (max-width: 900px) { .pie__grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .pie__grid { grid-template-columns: 1fr; } }
+  .credito { font-size: .75rem; opacity: .6; }
+  .credito a { color: inherit; text-decoration: underline; }
+</style>

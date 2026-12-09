@@ -1,0 +1,77 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import WhatsApp from '../components/WhatsApp.astro';
+import { getContacto, getServicios } from '../lib/wp';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  schema?: Record<string, unknown>[];
+}
+const { title, description, image, schema = [] } = Astro.props;
+const contacto = await getContacto();
+const servicios = await getServicios();
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const abs = (u?: string) => (u ? new URL(u, Astro.site).href : undefined);
+const ogImage = abs(image ?? contacto.slides[0]?.imagen?.url);
+
+// Datos estructurados del negocio (SEO local)
+const negocio = {
+  '@context': 'https://schema.org',
+  '@type': 'Electrician',
+  '@id': 'https://maxop.cl/#empresa',
+  name: contacto.empresa,
+  url: 'https://maxop.cl/',
+  logo: new URL('/img/logo-maxop.png', Astro.site).href,
+  image: ogImage,
+  telephone: contacto.telefono,
+  email: contacto.email,
+  description: 'Proyectos fotovoltaicos agrícolas, industriales y comerciales, paneles solares e ingeniería eléctrica para empresas en la Región del Maule (VII Región).',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: contacto.direccion,
+    addressLocality: contacto.comuna,
+    addressRegion: contacto.region,
+    addressCountry: 'CL',
+  },
+  areaServed: [{ '@type': 'AdministrativeArea', name: 'Región del Maule' }, ...contacto.zonaCobertura.map((c) => ({ '@type': 'City', name: c }))],
+  openingHours: 'Mo-Fr 09:30-18:00',
+  sameAs: [contacto.facebook, contacto.linkedin, contacto.instagram].filter(Boolean),
+};
+---
+<!doctype html>
+<html lang="es-CL">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+    <meta name="theme-color" content="#141414" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CL" />
+    <meta property="og:site_name" content="Maxop" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <script type="application/ld+json" set:html={JSON.stringify([negocio, ...schema])} />
+  </head>
+  <body>
+    <a class="sr-only" href="#contenido">Saltar al contenido</a>
+    <Header contacto={contacto} servicios={servicios} />
+    <main id="contenido"><slot /></main>
+    <Footer contacto={contacto} servicios={servicios} />
+    <WhatsApp numero={contacto.whatsapp} />
+  </body>
+</html>

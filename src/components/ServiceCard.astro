@@ -1,0 +1,25 @@
+---
+import { remoto } from '../data/fallback';
+import Icon from './Icon.astro';
+import type { Servicio } from '../lib/types';
+interface Props { servicio: Servicio }
+const { servicio: s } = Astro.props;
+---
+<a href={`/servicios/${s.slug}/`} class="tarjeta scard">
+  {s.imagen && <div class="scard__img"><img src={s.imagen.url} data-fb={remoto(s.imagen.url)} onerror="this.onerror=null;this.src=this.dataset.fb" alt={s.imagen.alt} loading="lazy" width="600" height="400" /></div>}
+  <span class="scard__icono"><Icon name={s.icono ?? 'rayo'} /></span>
+  <h3>{s.titulo}</h3>
+  <p>{s.resumen}</p>
+  <span class="scard__mas">Ver servicio <Icon name="flecha" size={18} /></span>
+</a>
+<style>
+  .scard { display: flex; flex-direction: column; text-decoration: none; color: inherit; padding: 0; overflow: hidden; }
+  .scard__img { aspect-ratio: 3 / 2; overflow: hidden; background: var(--verde-50); }
+  .scard__img img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+  .scard:hover .scard__img img { transform: scale(1.05); }
+  .scard__icono { width: 52px; height: 52px; border-radius: 14px; background: var(--verde); color: #fff; display: grid; place-items: center; margin: -26px 0 0 1.5rem; position: relative; box-shadow: 0 8px 18px -6px rgba(20,160,60,.6); }
+  .scard h3, .scard p, .scard__mas { margin-inline: 1.5rem; }
+  .scard h3 { margin-top: 1rem; }
+  .scard p { color: var(--gris); font-size: .98rem; flex: 1; }
+  .scard__mas { display: inline-flex; gap: .4rem; align-items: center; font-weight: 700; color: var(--naranja); margin-bottom: 1.5rem; }
+</style>
