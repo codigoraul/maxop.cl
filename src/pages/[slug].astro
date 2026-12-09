@@ -20,7 +20,7 @@ const schema = [{
   image: a.imagen?.url, author: { '@id': 'https://maxop.cl/#empresa' }, publisher: { '@id': 'https://maxop.cl/#empresa' },
 }];
 ---
-<Base title={`${a.titulo} | Maxop`} description={a.extracto.slice(0, 160)} image={a.imagen?.url} schema={schema}>
+<Base title={a.seoTitulo || `${a.titulo} | Maxop`} description={a.seoDescripcion || a.extracto.slice(0, 160)} image={a.imagen?.url} schema={schema}>
   <PageHero compacto titulo={a.titulo} imagen={a.imagen?.url} migas={[{ href: '/articulos/', label: 'Artículos' }, { href: '', label: a.titulo }]}>
     {fecha && <time datetime={a.fecha}>{fecha}</time>}
   </PageHero>

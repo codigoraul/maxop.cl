@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Maxop Headless
  * Description: Convierte este WordPress en el panel de contenido de maxop.cl (Astro). Agrega Servicios, la página "Datos de contacto" y el endpoint del formulario de cotización.
- * Version: 1.1.0
+ * Version: 1.2.0
  * Author: diseñopaginas.cl
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -404,3 +404,155 @@ add_action('template_redirect', function () {
 
 // Que WordPress no le pida a Google indexar /admin.
 add_filter('wp_robots', fn($r) => array_merge($r, ['noindex' => true, 'nofollow' => true]));
+
+/* =========================================================
+ * 5. SEO inicial para Yoast: título SEO, frase clave, meta description,
+ *    frases clave relacionadas y sinónimos de cada servicio y artículo.
+ *    Se carga una sola vez y SOLO en los campos que estén vacíos,
+ *    así nunca pisa lo que se edite a mano en Yoast.
+ * ========================================================= */
+function maxop_seo_inicial(): array {
+    return [
+        'generacion-fotovoltaica' => [
+            'kw' => 'proyectos fotovoltaicos Región del Maule',
+            'titulo' => 'Proyectos fotovoltaicos en la Región del Maule | Maxop',
+            'desc' => 'Paneles solares y proyectos Net Billing para agroindustria, industria y comercio en Talca, Curicó y Linares. Diseño, instalación y trámite SEC.',
+            'sin' => 'plantas fotovoltaicas Maule, energía solar Talca, instalación de paneles solares Maule',
+            'rel' => [
+                ['paneles solares para empresas', 'paneles fotovoltaicos industriales, paneles solares agrícolas'],
+                ['net billing', 'proyecto net billing, ley de generación distribuida'],
+                ['generación solar', 'energía solar fotovoltaica, autoconsumo solar'],
+            ],
+        ],
+        'instalador-certificado-sec-clase-a' => [
+            'kw' => 'instalador eléctrico SEC clase A',
+            'titulo' => 'Instalador eléctrico SEC Clase A en el Maule | Maxop',
+            'desc' => 'Instaladores autorizados SEC Clase A para proyectos en baja y media tensión: diseño, declaración TE1 y TE4 y puesta en servicio en la Región del Maule.',
+            'sin' => 'instalador autorizado SEC, electricista clase A Talca, instalador eléctrico Linares',
+            'rel' => [
+                ['instalaciones eléctricas media tensión', 'proyectos eléctricos baja y media tensión'],
+                ['declaración TE1', 'trámite SEC, declaración TE4'],
+                ['electricista autorizado SEC', 'electricista certificado, instalador certificado'],
+            ],
+        ],
+        'eficiencia-energetica' => [
+            'kw' => 'eficiencia energética para empresas',
+            'titulo' => 'Eficiencia energética para empresas en el Maule | Maxop',
+            'desc' => 'Auditorías y mejoras de eficiencia energética para agroindustria, industria y comercio: baja tu consumo y tu cuenta de luz en la Región del Maule.',
+            'sin' => 'ahorro energético industrial, gestión energética, eficiencia eléctrica',
+            'rel' => [
+                ['auditoría energética', 'diagnóstico energético, estudio de consumo eléctrico'],
+                ['ahorro de energía eléctrica', 'bajar la cuenta de luz, reducir costos de energía'],
+                ['reducir consumo eléctrico', 'optimización energética, consumo eficiente'],
+            ],
+        ],
+        'calidad-de-energia' => [
+            'kw' => 'calidad de energía eléctrica',
+            'titulo' => 'Estudio de calidad de energía eléctrica | Maxop Maule',
+            'desc' => 'Medición y análisis de calidad de energía: armónicos, factor de potencia, caídas de voltaje y desbalance en industrias y agroindustrias del Maule.',
+            'sin' => 'calidad de suministro eléctrico, analizador de redes, perturbaciones eléctricas',
+            'rel' => [
+                ['análisis de armónicos', 'distorsión armónica, filtros de armónicos'],
+                ['factor de potencia', 'corrección del factor de potencia, banco de condensadores'],
+                ['problemas de voltaje', 'caídas de tensión, variaciones de voltaje'],
+            ],
+        ],
+        'sistemas-de-puesta-a-tierra' => [
+            'kw' => 'sistemas de puesta a tierra',
+            'titulo' => 'Sistemas de puesta a tierra y medición | Maxop Maule',
+            'desc' => 'Diseño, construcción y medición de mallas de puesta a tierra según normativa SEC para industria, agroindustria y plantas fotovoltaicas en el Maule.',
+            'sin' => 'malla a tierra, tierra de protección, sistema de tierra eléctrico',
+            'rel' => [
+                ['malla de puesta a tierra', 'construcción de malla a tierra, electrodo de tierra'],
+                ['medición de resistividad', 'medición de resistencia de puesta a tierra, telurómetro'],
+                ['protección contra rayos', 'pararrayos, protección atmosférica'],
+            ],
+        ],
+        'pruebas-ric-19' => [
+            'kw' => 'pruebas RIC 19',
+            'titulo' => 'Pruebas RIC 19 y puesta en servicio SEC | Maxop',
+            'desc' => 'Ejecutamos las pruebas y mediciones del pliego técnico RIC 19 para la puesta en servicio y declaración SEC de instalaciones eléctricas en el Maule.',
+            'sin' => 'RIC N°19, pruebas de puesta en servicio, ensayos eléctricos SEC',
+            'rel' => [
+                ['pliego técnico RIC 19', 'pliegos técnicos SEC, normativa RIC'],
+                ['puesta en servicio instalación eléctrica', 'energización, recepción de instalación eléctrica'],
+                ['declaración SEC', 'inscripción SEC, trámite TE1'],
+            ],
+        ],
+        'simulacion-y-verificacion' => [
+            'kw' => 'simulación de proyectos fotovoltaicos',
+            'titulo' => 'Simulación y verificación de proyectos eléctricos | Maxop',
+            'desc' => 'Simulación de generación solar y verificación de proyectos eléctricos y fotovoltaicos antes de invertir: producción, ahorro y retorno para tu empresa.',
+            'sin' => 'modelamiento fotovoltaico, simulación PVsyst, evaluación de proyecto solar',
+            'rel' => [
+                ['estudio de generación solar', 'estimación de producción solar, recurso solar'],
+                ['verificación de proyectos eléctricos', 'revisión de proyectos eléctricos, cálculo eléctrico'],
+                ['retorno de inversión solar', 'ahorro con paneles solares, rentabilidad fotovoltaica'],
+            ],
+        ],
+        'iluminacion-en-el-trabajo' => [
+            'kw' => 'iluminación en el trabajo',
+            'titulo' => 'Iluminación en el trabajo DS 594 | Maxop Maule',
+            'desc' => 'Medición y diseño de iluminación en lugares de trabajo según DS 594 y recambio LED para bodegas, packing, industrias y comercios de la Región del Maule.',
+            'sin' => 'iluminación industrial, niveles de iluminación, estudio lumínico',
+            'rel' => [
+                ['medición de iluminación DS 594', 'medición de lux, luxómetro'],
+                ['iluminación LED industrial', 'recambio LED, iluminación de bodegas'],
+                ['iluminación de packing', 'iluminación agroindustrial, iluminación de naves'],
+            ],
+        ],
+        'preguntas-frecuentes-sobre-proyectos-fotovoltaicos' => [
+            'kw' => 'preguntas frecuentes proyectos fotovoltaicos',
+            'titulo' => 'Proyectos fotovoltaicos: preguntas frecuentes | Maxop',
+            'desc' => 'Resolvemos las dudas más comunes sobre paneles solares para empresas: costos, Net Billing, mantención, retorno de inversión y trámites SEC en el Maule.',
+            'sin' => 'dudas sobre paneles solares, energía solar preguntas, FAQ fotovoltaica',
+            'rel' => [
+                ['cuánto cuesta un proyecto fotovoltaico', 'precio paneles solares empresa, costo planta solar'],
+                ['net billing en Chile', 'ley 20.571, generación distribuida'],
+                ['paneles solares para empresas', 'energía solar para empresas, paneles solares agrícolas'],
+            ],
+        ],
+        'como-saber-si-tengo-problemas-de-voltaje-en-mi-instalacion' => [
+            'kw' => 'problemas de voltaje',
+            'titulo' => 'Problemas de voltaje: cómo detectarlos | Maxop',
+            'desc' => 'Caídas de tensión, equipos que fallan o luces que parpadean: aprende a reconocer problemas de voltaje en tu empresa y cuándo medir la calidad de energía.',
+            'sin' => 'bajo voltaje, variaciones de voltaje, fluctuaciones de tensión',
+            'rel' => [
+                ['caídas de tensión', 'baja tensión en la red, voltaje bajo'],
+                ['calidad de energía', 'estudio de calidad de energía, analizador de redes'],
+                ['sobretensión', 'picos de voltaje, protección de equipos'],
+            ],
+        ],
+    ];
+}
+
+function maxop_cargar_seo(): void {
+    $vacio = fn($id, $k) => trim((string) get_post_meta($id, $k, true)) === '';
+    foreach (maxop_seo_inicial() as $slug => $s) {
+        $posts = get_posts([
+            'name' => $slug, 'post_type' => ['servicio', 'post'], 'post_status' => 'any', 'numberposts' => 1,
+        ]);
+        if (!$posts) continue;
+        $id = $posts[0]->ID;
+        if ($vacio($id, '_yoast_wpseo_title')) update_post_meta($id, '_yoast_wpseo_title', $s['titulo']);
+        if ($vacio($id, '_yoast_wpseo_metadesc')) update_post_meta($id, '_yoast_wpseo_metadesc', $s['desc']);
+        if ($vacio($id, '_yoast_wpseo_focuskw')) update_post_meta($id, '_yoast_wpseo_focuskw', $s['kw']);
+        // Yoast Premium: frases clave relacionadas y sinónimos (índice 0 = frase principal).
+        if ($vacio($id, '_yoast_wpseo_focuskeywords')) {
+            $rel = array_map(fn($r) => ['keyword' => $r[0], 'score' => 0], $s['rel']);
+            update_post_meta($id, '_yoast_wpseo_focuskeywords', wp_slash(wp_json_encode($rel, JSON_UNESCAPED_UNICODE)));
+        }
+        if ($vacio($id, '_yoast_wpseo_keywordsynonyms')) {
+            $sin = array_merge([$s['sin']], array_map(fn($r) => $r[1], $s['rel']));
+            update_post_meta($id, '_yoast_wpseo_keywordsynonyms', wp_slash(wp_json_encode($sin, JSON_UNESCAPED_UNICODE)));
+        }
+    }
+}
+
+add_action('admin_init', function () {
+    if (get_option('maxop_seo_cargado') === '1' || !current_user_can('manage_options')) return;
+    // Nombre del sitio: WordPress deja "My Blog" o "Mi blog" y Yoast lo muestra en el título.
+    if (in_array(get_option('blogname'), ['My Blog', 'Mi blog', 'Mi sitio', ''], true)) update_option('blogname', 'Maxop');
+    maxop_cargar_seo();
+    update_option('maxop_seo_cargado', '1');
+});

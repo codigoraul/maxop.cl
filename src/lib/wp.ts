@@ -42,12 +42,14 @@ interface WPItem<M> {
   date?: string;
   menu_order?: number;
   maxop?: M;
+  /** Lo agrega Yoast SEO cuando está activo: título y meta description ya resueltos. */
+  yoast_head_json?: { title?: string; description?: string };
   _embedded?: { 'wp:featuredmedia'?: { source_url: string; alt_text: string }[] };
 }
 
 const strip = (html = '') => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 const decode = (s = '') =>
-  s.replace(/&#8211;/g, '–').replace(/&#8217;/g, '’').replace(/&#8220;|&#8221;/g, '"').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ');
+  s.replace(/&#8212;/g, '—').replace(/&#039;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#8211;/g, '–').replace(/&#8217;/g, '’').replace(/&#8220;|&#8221;/g, '"').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ');
 
 function featured(item: WPItem<unknown>): Imagen | undefined {
   const m = item._embedded?.['wp:featuredmedia']?.[0];
@@ -72,8 +74,8 @@ export async function getServicios(): Promise<Servicio[]> {
     resumen: s.maxop?.resumen || strip(s.excerpt?.rendered),
     icono: s.maxop?.icono || 'rayo',
     destacado: !!s.maxop?.destacado,
-    seoTitulo: s.maxop?.seoTitulo,
-    seoDescripcion: s.maxop?.seoDescripcion,
+    seoTitulo: decode(s.yoast_head_json?.title) || s.maxop?.seoTitulo,
+    seoDescripcion: decode(s.yoast_head_json?.description) || s.maxop?.seoDescripcion,
   }));
 }
 
@@ -110,6 +112,8 @@ export async function getArticulos(): Promise<Articulo[]> {
     contenido: p.content.rendered,
     fecha: p.date ?? '',
     imagen: featured(p),
+    seoTitulo: decode(p.yoast_head_json?.title) || undefined,
+    seoDescripcion: decode(p.yoast_head_json?.description) || undefined,
   }));
 }
 

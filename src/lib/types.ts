@@ -59,6 +59,8 @@ export interface Articulo {
   contenido: string; // HTML
   fecha: string; // ISO
   imagen?: Imagen;
+  seoTitulo?: string; // desde Yoast
+  seoDescripcion?: string;
 }
 
 export interface Slide {
