@@ -28,6 +28,11 @@ jobs:
 
       - run: npm ci
 
+      # Al guardar en WordPress el aviso llega mientras WP termina de guardar: se espera un poco.
+      - name: Esperar a que WordPress termine de guardar
+        if: github.event_name == 'repository_dispatch'
+        run: sleep 30
+
       - name: Build (lee servicios y datos desde WordPress)
         run: npm run build
         env:

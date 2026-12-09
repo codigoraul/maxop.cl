@@ -22,7 +22,9 @@ async function get<T>(path: string): Promise<T | null> {
       path,
       (async () => {
         try {
-          const res = await fetch(`${API}${path}`, { signal: AbortSignal.timeout(15000) });
+          // Parámetro anti-caché: el hosting puede guardar respuestas viejas de la API por unos segundos.
+          const url = `${API}${path}${path.includes('?') ? '&' : '?'}_nc=${Date.now()}`;
+          const res = await fetch(url, { signal: AbortSignal.timeout(15000), headers: { 'Cache-Control': 'no-cache' } });
           if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
           return (await res.json()) as T;
         } catch (err) {
