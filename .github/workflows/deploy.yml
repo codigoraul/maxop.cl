@@ -34,7 +34,12 @@ jobs:
           WP_URL: https://maxop.cl/admin
           PUBLIC_WP_URL: https://maxop.cl/admin
 
-      - name: Subir dist/ a public_html por FTP
+      - name: Ajustar rutas para publicar en maxop.cl/prueba/
+        run: npm run subcarpeta
+        env:
+          SUBCARPETA: prueba
+
+      - name: Subir dist/ a maxop.cl/prueba por FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
@@ -43,8 +48,9 @@ jobs:
           protocol: ftps
           security: loose
           local-dir: ./dist/
-          # Cuenta principal de cPanel: public_html/. Cuenta FTP creada apuntando a public_html: ./
-          server-dir: public_html/
+          # La cuenta FTP entra directo a public_html, por eso la ruta parte en ./
+          # Primera versión en maxop.cl/prueba. Para pasar a la raíz: server-dir ./ y quitar el paso "Ajustar rutas".
+          server-dir: ./prueba/
           # Nunca tocar el WordPress headless ni lo que no subió este flujo.
           exclude: |
             **/.git*
