@@ -44,15 +44,32 @@ jobs:
       - name: Subir dist/ a maxop.cl/prueba por FTPS
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          # Si la cuenta FTP entra a la carpeta del usuario (/home/usuario), se baja a public_html;
+          # si ya entra directo a public_html, el "cd public_html" falla sin consecuencias.
           lftp --env-password -u "$FTP_USERNAME" "$FTP_SERVER" -e "
             set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate no;
             set ftp:passive-mode true; set net:timeout 30; set net:max-retries 3; set net:reconnect-interval-base 5;
+            echo '--- Carpeta al entrar por FTP:'; pwd; cls -1;
+            cd public_html || echo '(no hay public_html: se asume que ya estamos en ella)';
+            echo '--- Publicando en:'; pwd;
             mirror --reverse --verbose --parallel=3 --exclude-glob .git* dist/ $DESTINO;
+            cls -1 $DESTINO/index.html || exit 1;
             bye"
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-          # La cuenta FTP entra directo a public_html: "prueba" = maxop.cl/prueba.
+          # "prueba" dentro de public_html = maxop.cl/prueba.
           # Para pasar a la raíz: DESTINO "." y quitar el paso "Ajustar rutas". Nunca toca /admin.
           DESTINO: prueba
+
+      # Falla en rojo si la página no quedó visible en la web (ruta equivocada, etc.).
+      - name: Comprobar que maxop.cl/prueba/ responde con el sitio nuevo
+        run: |
+          sleep 5
+          curl -fsSL "https://maxop.cl/prueba/?v=$GITHUB_RUN_ID" -o pagina.html
+          if grep -q "Index of" pagina.html || ! grep -q "/prueba/_astro/" pagina.html; then
+            echo "::error::maxop.cl/prueba/ no muestra el sitio nuevo. Revisa en el paso anterior la carpeta donde entró el FTP."
+            head -c 600 pagina.html; exit 1
+          fi
+          echo "OK: maxop.cl/prueba/ publicado."
