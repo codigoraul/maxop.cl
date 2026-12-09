@@ -12,6 +12,9 @@ const up = (f: string) => `/img/wp/${f}`;
 /** Imágenes externas con licencia libre: ruta local → original (npm run imagenes las descarga). */
 export const externas: Record<string, string> = {
   '/img/hero/tecnico-paneles-solares.jpg': 'https://images.unsplash.com/photo-1719848576338-9516ba7ccd8b?fm=jpg&q=75&w=2400&fit=crop',
+  '/img/clientes/ecokorp.png': 'https://www.ecokorp.cl/wp-content/uploads/2023/12/cropped-cropped-cropped-cropped-Cajas_Kflock_4800._page-0001-removebg-preview-e1702644222886-1.png',
+  '/img/clientes/berries-chile.png': 'https://www.berries-chile.com/img/Logo_Berries_horizontal.png',
+  '/img/clientes/hospital-linares.png': 'https://www.hospitaldelinares.gob.cl/wp-content/banners/logo.png',
 };
 export const remoto = (url: string) => externas[url] ?? url.replace(/^\/img\/wp\//, 'https://maxop.cl/wp-content/uploads/');
 
@@ -28,7 +31,7 @@ export const contacto: Contacto = {
   linkedin: 'https://www.linkedin.com/company/maxop-chile',
   slides: [
     {
-      titulo: 'Proyectos fotovoltaicos para empresas de la Región del Maule',
+      titulo: 'Proyectos fotovoltaicos para la Región del Maule',
       bajada: 'Paneles solares y proyectos Net Billing para agroindustria, industria y comercio en Talca, Curicó y Linares.',
       imagen: { url: '/img/hero/tecnico-paneles-solares.jpg', alt: 'Técnico instalando paneles solares en techo industrial' },
       espejo: true,
@@ -147,6 +150,13 @@ for (const s of servicios) {
  * Solo se aplican mientras en WordPress siga la imagen antigua (si se sube otra en WP, manda WP).
  */
 export const fotosServicio: Record<string, { antigua: string; imagen: { url: string; alt: string } }> = {
+  'generacion-fotovoltaica': {
+    antigua: 'Generacion-fotovoltaica',
+    imagen: {
+      url: '/img/servicios/paneles-piso-atardecer.jpg',
+      alt: 'Paneles solares instalados a piso sobre pasto al atardecer',
+    },
+  },
   'iluminacion-en-el-trabajo': {
     antigua: 'iluminacion-en-el-trabajo',
     imagen: {
@@ -163,16 +173,20 @@ for (const s of servicios) {
 /** Logos de clientes: fijos en el código (no se administran desde WP). */
 const logo = (f: string, nombre: string): Cliente => ({ nombre, logo: { url: up(`2025/07/${f}`), alt: nombre } });
 export const clientes: Cliente[] = [
+  // Empresas privadas primero (pedido del cliente, 9 dic)
+  { nombre: 'Ecokorp', logo: { url: '/img/clientes/ecokorp.png', alt: 'Ecokorp' } },
+  { nombre: 'Berries Chile', logo: { url: '/img/clientes/berries-chile.png', alt: 'Berries Chile' } },
+  logo('hopital-talca.jpeg', 'Hospital Regional de Talca'),
+  { nombre: 'Hospital de Linares', logo: { url: '/img/clientes/hospital-linares.png', alt: 'Hospital de Linares' } },
+  logo('servicio-salud-maule.jpg', 'Servicio de Salud Maule'),
+  logo('Municipalidad-talca.jpeg', 'Municipalidad de Talca'),
   logo('linares.jpg', 'Municipalidad de Linares'),
   logo('cauquenes.jpg', 'Municipalidad de Cauquenes'),
-  logo('servicio-salud-maule.jpg', 'Servicio de Salud Maule'),
-  logo('deportes-curico.jpg', 'Deportes Curicó'),
-  logo('muni-pucon.jpg', 'Municipalidad de Pucón'),
-  logo('pelarco.jpg', 'Municipalidad de Pelarco'),
-  logo('curico.jpg', 'Municipalidad de Curicó'),
   logo('sanjavier.jpg', 'Municipalidad de San Javier'),
   logo('yerbas-buenas.jpg', 'Municipalidad de Yerbas Buenas'),
+  logo('curico.jpg', 'Municipalidad de Curicó'),
+  logo('pelarco.jpg', 'Municipalidad de Pelarco'),
   logo('san-nicolas.jpg', 'Municipalidad de San Nicolás'),
-  logo('hopital-talca.jpeg', 'Hospital Regional de Talca'),
-  logo('Municipalidad-talca.jpeg', 'Municipalidad de Talca'),
+  logo('muni-pucon.jpg', 'Municipalidad de Pucón'),
+  logo('deportes-curico.jpg', 'Deportes Curicó'),
 ];

@@ -3,8 +3,8 @@
   "slug": "agroindustria-y-riego",
   "orden": 1,
   "icono": "hoja",
-  "titulo": "Energía solar para agroindustria y riego",
-  "nombreCorto": "Agro y riego",
+  "titulo": "Proyectos fotovoltaicos para agroindustria y riego",
+  "nombreCorto": "Proyectos FV agroindustriales y riego",
   "bajada": "Bombeo solar, riego tecnificado, packing y cámaras de frío funcionando con tu propia energía.",
   "beneficios": [
    "Bombeo en horas de sol con energía propia",
@@ -12,7 +12,7 @@
    "Energía propia para packing y cámaras de frío",
    "Ingeniería para predios en Linares, Talca, Curicó y San Javier"
   ],
-  "contenido": "<p>En el campo maulino el mayor gasto eléctrico está en el <strong>bombeo y la refrigeración</strong>. Diseñamos plantas fotovoltaicas y sistemas de <strong>bombeo solar</strong> dimensionados a las horas de riego y a la operación de packing y cámaras de frío de cada fundo.</p>\n<p>La temporada de riego coincide con los meses de mayor radiación solar del año, así que la energía que generan los paneles se usa justo cuando el predio más la necesita. El resultado es una cuenta de luz más baja y menos dependencia de las alzas de tarifa.</p>\n<h2>Proyectos típicos</h2>\n<ul><li>Bombeo solar agrícola para pozos profundos, norias y tranques.</li><li>Riego tecnificado por goteo y aspersión alimentado con energía solar.</li><li>Plantas solares sobre techo para packing, bodegas y cámaras de frío.</li><li>Sistemas agrivoltaicos en predios agrícolas.</li><li>Sistemas híbridos con baterías para no detener el riego ante cortes.</li></ul>\n<h2>Qué incluye el proyecto</h2>\n<ul><li>Visita al predio y revisión de bombas, pozos y empalme.</li><li>Análisis de las boletas y de las horas de riego.</li><li>Simulación de generación y cálculo de ahorro y retorno.</li><li>Ingeniería, estructuras y protecciones eléctricas.</li><li>Instalación, declaración TE4 SEC y conexión Net Billing.</li><li>Mantenimiento y limpieza de paneles en temporada.</li></ul>\n<h2>Dónde trabajamos</h2>\n<p>Atendemos fundos, agrícolas, viñas y packing en toda la Región del Maule: Linares, Talca, Curicó, San Javier, Parral, Longaví, Retiro, Molina y alrededores.</p>\n<h2>Preguntas frecuentes</h2>\n<h3>¿Puedo regar solo con energía solar?</h3>\n<p>Sí. Con un sistema de bombeo solar directo la bomba funciona con los paneles durante el día. Si necesitas regar de noche, se puede combinar con la red o con baterías.</p>\n<h3>¿Qué pasa con la energía que sobra fuera de temporada?</h3>\n<p>Con Net Billing la energía que no consumes se inyecta a la red y se descuenta de tus boletas siguientes, así que la planta sigue rindiendo en invierno.</p>",
+  "contenido": "<p>En el campo maulino el mayor gasto eléctrico está en el <strong>bombeo y la refrigeración</strong>. Diseñamos plantas fotovoltaicas y sistemas de <strong>bombeo solar</strong> dimensionados a las horas de riego y a la operación de packing y cámaras de frío de cada fundo.</p>\n<p>La temporada de riego coincide con los meses de mayor radiación solar del año, así que la energía que generan los paneles se usa justo cuando el predio más la necesita. El resultado es una cuenta de luz más baja y menos dependencia de las alzas de tarifa.</p>\n<h2>Proyectos típicos</h2>\n<ul><li>Bombeo solar agrícola para pozos profundos, norias y tranques.</li><li>Riego tecnificado por goteo y aspersión alimentado con energía solar.</li><li>Plantas solares sobre techo para packing, bodegas y cámaras de frío.</li><li>Sistemas agrivoltaicos en predios agrícolas.</li><li>Sistemas híbridos con baterías para no detener el riego ante cortes.</li></ul>\n<h2>Qué incluye el proyecto</h2>\n<ul><li>Visita al predio y revisión de bombas, pozos y empalme.</li><li>Análisis de las boletas y de las horas de riego.</li><li>Simulación de generación y cálculo de ahorro y retorno.</li><li>Ingeniería, estructuras y protecciones eléctricas.</li><li>Instalación, declaración TE4 SEC y conexión Net Billing.</li><li>Mantenimiento y limpieza de paneles en temporada.</li></ul>\n<h2>Dónde trabajamos</h2>\n<p>Atendemos fundos, agrícolas, viñas y packing en toda la Región del Maule: Linares, Talca, Curicó, San Javier, Parral, Longaví, Retiro, Molina y alrededores.</p>\n<h2>Preguntas frecuentes</h2>\n<h3>¿Puedo regar solo con energía solar?</h3>\n<p>Sí. Con un sistema de bombeo solar directo la bomba funciona con los paneles durante el día. Si necesitas regar de noche, se puede combinar con la red o con baterías.</p>\n<h3>¿Qué pasa con la energía que sobra fuera de temporada?</h3>\n<p>Con Net Billing la energía que no consumes se inyecta a la red y se descuenta de tus boletas siguientes, así que la planta sigue rindiendo en invierno.</p>\n<h3>¿Puedo usar los excedentes en otro predio o bodega?</h3>\n<p>Sí. Las inyecciones se pueden redistribuir hacia otras cuentas de luz asociadas al mismo RUT de la empresa o del propietario, siempre que sean de la misma compañía distribuidora. Así, por ejemplo, la planta del pozo puede descontar consumo del packing o de la oficina.</p>",
   "seo": {
    "kw": "energía solar agroindustria",
    "titulo": "Paneles solares para agro y riego en el Maule | Maxop",
@@ -39,19 +39,19 @@
   "orden": 2,
   "icono": "fabrica",
   "titulo": "Proyectos fotovoltaicos industriales",
-  "nombreCorto": "Industria",
-  "bajada": "Autoconsumo solar en techo o suelo para plantas de operación continua. Ingeniería y construcción EPC.",
+  "nombreCorto": "Proyectos FV industriales",
+  "bajada": "Autoconsumo solar en techo o suelo para plantas de operación continua. Proyectos llave en mano.",
   "beneficios": [
    "Reducción de la tarifa eléctrica industrial",
    "Depreciación acelerada del activo",
    "Net Billing hasta 300 kW",
    "Mantenimiento preventivo de la planta"
   ],
-  "contenido": "<p>Desarrollamos <strong>proyectos fotovoltaicos industriales</strong> bajo modalidad EPC: ingeniería, suministro y construcción, con conexión <strong>Net Billing</strong> hasta 300 kW o autoconsumo en media tensión.</p>\n<p>Las industrias que operan de día, como plantas de proceso, maestranzas, aserraderos y agroindustrias, aprovechan casi toda la energía que generan sus paneles. Eso se traduce en un ahorro directo en la parte más cara de la boleta y en un costo de energía estable por más de 25 años.</p>\n<h2>Soluciones para la industria</h2>\n<ul><li>Plantas solares sobre techos de naves y galpones.</li><li>Plantas en suelo en terrenos disponibles de la empresa.</li><li>Autoconsumo en media tensión para grandes consumidores.</li><li>Integración con bancos de condensadores y gestión de demanda.</li><li>Monitoreo remoto de producción y alarmas.</li></ul>\n<h2>Cómo trabajamos</h2>\n<ol><li><strong>Evaluación:</strong> análisis de consumo, tarifa (BT o AT) y espacio disponible.</li><li><strong>Propuesta técnico-económica:</strong> potencia, generación, ahorro y retorno.</li><li><strong>Ingeniería de detalle:</strong> estructuras, protecciones y conexión.</li><li><strong>Construcción:</strong> montaje coordinado con tu operación, sin detener la planta.</li><li><strong>Puesta en servicio:</strong> pruebas, declaración TE4 SEC y conexión con la distribuidora.</li><li><strong>Operación y mantenimiento:</strong> monitoreo, limpieza y revisión preventiva.</li></ol>\n<h2>Respaldo técnico</h2>\n<p>Somos instaladores eléctricos SEC Clase A, sin límite de potencia en baja y media tensión, y realizamos estudios de calidad de energía y puesta a tierra para que la planta solar quede integrada de forma segura a tu instalación.</p>\n<h2>Preguntas frecuentes</h2>\n<h3>¿Mi techo resiste los paneles?</h3>\n<p>Revisamos la estructura y, si hace falta, proponemos refuerzos o una planta en suelo. Los paneles agregan poco peso por metro cuadrado.</p>\n<h3>¿Puedo instalar más de 300 kW?</h3>\n<p>Sí. Sobre 300 kW el proyecto se diseña como autoconsumo o con otro esquema de conexión, y te asesoramos en la alternativa más conveniente.</p>",
+  "contenido": "<p>Desarrollamos <strong>proyectos fotovoltaicos industriales</strong> llave en mano: ingeniería, suministro y construcción, con conexión <strong>Net Billing</strong> hasta 300 kW o autoconsumo en media tensión.</p>\n<p>Las industrias que operan de día, como plantas de proceso, maestranzas, aserraderos y agroindustrias, aprovechan casi toda la energía que generan sus paneles. Eso se traduce en un ahorro directo en la parte más cara de la boleta y en un costo de energía estable por más de 25 años.</p>\n<h2>Soluciones para la industria</h2>\n<ul><li>Plantas solares sobre techos de naves y galpones.</li><li>Plantas en suelo en terrenos disponibles de la empresa.</li><li>Autoconsumo en media tensión para grandes consumidores.</li><li>Integración con bancos de condensadores y gestión de demanda.</li><li>Monitoreo remoto de producción y alarmas.</li></ul>\n<h2>Cómo trabajamos</h2>\n<ol><li><strong>Evaluación:</strong> análisis de consumo, tarifa (BT o AT) y espacio disponible.</li><li><strong>Propuesta técnico-económica:</strong> potencia, generación, ahorro y retorno.</li><li><strong>Ingeniería de detalle:</strong> estructuras, protecciones y conexión.</li><li><strong>Construcción:</strong> montaje coordinado con tu operación, sin detener la planta.</li><li><strong>Puesta en servicio:</strong> pruebas, declaración TE4 SEC y conexión con la distribuidora.</li><li><strong>Operación y mantenimiento:</strong> monitoreo, limpieza y revisión preventiva.</li></ol>\n<h2>Respaldo técnico</h2>\n<p>Somos instaladores eléctricos SEC Clase A, sin límite de potencia en baja y media tensión, y realizamos estudios de calidad de energía y puesta a tierra para que la planta solar quede integrada de forma segura a tu instalación.</p>\n<h2>Preguntas frecuentes</h2>\n<h3>¿Mi techo resiste los paneles?</h3>\n<p>Revisamos la estructura y, si hace falta, proponemos refuerzos o una planta en suelo. Los paneles agregan poco peso por metro cuadrado.</p>\n<h3>¿Puedo instalar más de 300 kW?</h3>\n<p>Sí. Sobre 300 kW el proyecto se diseña como autoconsumo o con otro esquema de conexión, y te asesoramos en la alternativa más conveniente.</p>\n<h3>¿Puedo descontar excedentes en otras instalaciones de la empresa?</h3>\n<p>Sí. Con Net Billing las inyecciones se pueden redistribuir hacia otras cuentas asociadas al mismo RUT de la empresa, siempre que sean de la misma compañía distribuidora.</p>",
   "seo": {
    "kw": "proyectos fotovoltaicos industriales",
    "titulo": "Proyectos fotovoltaicos industriales en el Maule | Maxop",
-   "desc": "Plantas solares en techo o suelo para industrias de la Región del Maule. Ingeniería EPC, Net Billing hasta 300 kW y certificación SEC TE4.",
+   "desc": "Plantas solares en techo o suelo para industrias de la Región del Maule. Proyectos llave en mano, Net Billing hasta 300 kW y certificación SEC TE4.",
    "sin": "plantas solares industriales, energía solar para industrias, paneles solares industriales",
    "rel": [
     [
@@ -59,8 +59,8 @@
      "autoconsumo fotovoltaico, generación propia industrial"
     ],
     [
-     "EPC fotovoltaico",
-     "ingeniería y construcción solar, proyecto llave en mano"
+     "proyecto fotovoltaico llave en mano",
+     "ingeniería y construcción solar, planta solar llave en mano"
     ],
     [
      "paneles solares en techo industrial",
@@ -73,16 +73,16 @@
   "slug": "locales-comerciales",
   "orden": 3,
   "icono": "tienda",
-  "titulo": "Paneles solares para comercio y PyMEs",
-  "nombreCorto": "Comercio",
+  "titulo": "Proyectos fotovoltaicos para comercio y PyMEs",
+  "nombreCorto": "Proyectos FV para comercio y PyMEs",
   "bajada": "Baja la cuenta de luz de tu local, supermercado, oficina o bodega con energía solar.",
   "beneficios": [
    "Ahorro en la cuenta de luz desde el primer mes",
    "Inyección de excedentes con Net Billing",
-   "Financiamiento y leasing",
+   "Excedentes a otras cuentas de tu mismo RUT",
    "Instalación sin detener tu operación"
   ],
-  "contenido": "<p>Instalamos <strong>paneles solares para empresas</strong> en locales comerciales, supermercados, strip centers, oficinas, colegios, clínicas y bodegas, con retorno de inversión calculado sobre tu boleta real.</p>\n<p>El comercio consume la mayor parte de su energía de día, en climatización, refrigeración e iluminación. Por eso la energía solar calza muy bien con su horario y permite bajar la cuenta de luz desde el primer mes.</p>\n<h2>Para quién es</h2>\n<ul><li>Supermercados, minimarkets y ferreterías.</li><li>Strip centers y locales comerciales.</li><li>Oficinas, colegios, clínicas y centros médicos.</li><li>Bodegas y centros de distribución.</li><li>Hoteles, restaurantes y servicios.</li></ul>\n<h2>Qué incluye</h2>\n<ul><li>Evaluación sin costo con tu última boleta.</li><li>Diseño a la medida del espacio disponible en tu techo.</li><li>Equipos con garantía y respaldo en Chile.</li><li>Instalación rápida, coordinada con tu horario de atención.</li><li>Tramitación Net Billing y declaración TE4 SEC.</li><li>Monitoreo y mantenimiento.</li></ul>\n<h2>Alternativas de financiamiento</h2>\n<p>Te orientamos en alternativas de pago, leasing y financiamiento para que la inversión se pague con el mismo ahorro en la cuenta de luz.</p>\n<h2>Preguntas frecuentes</h2>\n<h3>¿Cuánto espacio necesito?</h3>\n<p>Depende de la potencia. Como referencia, una planta de 10 kW ocupa cerca de 50 a 60 m² de techo. En la visita técnica revisamos tu caso.</p>\n<h3>¿Tengo que cerrar el local durante la instalación?</h3>\n<p>No. La mayor parte del trabajo se hace en el techo y la conexión final se coordina en un horario que no afecte la atención.</p>",
+  "contenido": "<p>Instalamos <strong>paneles solares para empresas</strong> en locales comerciales, supermercados, strip centers, oficinas, colegios, clínicas y bodegas, con retorno de inversión calculado sobre tu boleta real.</p>\n<p>El comercio consume la mayor parte de su energía de día, en climatización, refrigeración e iluminación. Por eso la energía solar calza muy bien con su horario y permite bajar la cuenta de luz desde el primer mes.</p>\n<h2>Para quién es</h2>\n<ul><li>Supermercados, minimarkets y ferreterías.</li><li>Strip centers y locales comerciales.</li><li>Oficinas, colegios, clínicas y centros médicos.</li><li>Bodegas y centros de distribución.</li><li>Hoteles, restaurantes y servicios.</li></ul>\n<h2>Qué incluye</h2>\n<ul><li>Evaluación sin costo con tu última boleta.</li><li>Diseño a la medida del espacio disponible en tu techo.</li><li>Equipos con garantía y respaldo en Chile.</li><li>Instalación rápida, coordinada con tu horario de atención.</li><li>Tramitación Net Billing y declaración TE4 SEC.</li><li>Monitoreo y mantenimiento.</li></ul>\n<h2>Preguntas frecuentes</h2>\n<h3>¿Cuánto espacio necesito?</h3>\n<p>Depende de la potencia. Como referencia, una planta de 10 kW ocupa cerca de 50 a 60 m² de techo. En la visita técnica revisamos tu caso.</p>\n<h3>¿Tengo que cerrar el local durante la instalación?</h3>\n<p>No. La mayor parte del trabajo se hace en el techo y la conexión final se coordina en un horario que no afecte la atención.</p>\n<h3>¿Puedo usar los excedentes en otro local de mi empresa?</h3>\n<p>Sí. Con Net Billing puedes redistribuir las inyecciones hacia otras cuentas de luz asociadas al mismo RUT de la empresa o del propietario, siempre que sean de la misma compañía distribuidora.</p>",
   "seo": {
    "kw": "paneles solares para empresas",
    "titulo": "Paneles solares para comercio y PyMEs en el Maule | Maxop",
@@ -98,8 +98,8 @@
      "bajar la cuenta de luz, ahorro eléctrico"
     ],
     [
-     "financiamiento paneles solares",
-     "leasing solar, crédito paneles solares"
+     "paneles solares para oficinas",
+     "energía solar para bodegas, paneles solares para colegios"
     ]
    ]
   }
@@ -108,8 +108,8 @@
   "slug": "net-billing",
   "orden": 4,
   "icono": "moneda",
-  "titulo": "Proyectos Net Billing para empresas",
-  "nombreCorto": "Net Billing",
+  "titulo": "Ley Net Billing para empresas",
+  "nombreCorto": "Ley Net Billing",
   "bajada": "Genera tu propia energía solar, inyecta los excedentes a la red y baja tu cuenta de luz. Nos encargamos de la ingeniería y de todos los trámites.",
   "beneficios": [
    "Descuento de los excedentes en tus boletas",
@@ -117,7 +117,7 @@
    "Trámites SEC y distribuidora incluidos",
    "Retorno de la inversión entre 5 y 6 años"
   ],
-  "contenido": "<p>El <strong>Net Billing</strong> es el sistema de facturación neta de la Ley de Generación Distribuida. Permite que tu empresa genere su propia energía con paneles solares, consuma lo que necesita y entregue a la red la energía que sobra. La distribuidora valoriza esos excedentes y los descuenta de tu cuenta de luz.</p>\n<h2>Cómo funciona</h2>\n<ol><li>Tus paneles generan energía durante el día.</li><li>Tu empresa consume primero esa energía, sin pagarla a la distribuidora.</li><li>Lo que sobra se inyecta a la red a través de un medidor bidireccional.</li><li>La distribuidora descuenta el valor de esa energía en tus boletas siguientes.</li></ol>\n<h2>Qué hacemos nosotros</h2>\n<ul><li>Evaluación del consumo y dimensionamiento de la planta.</li><li>Solicitud de conexión ante la distribuidora (en el Maule, principalmente CGE).</li><li>Ingeniería, instalación y pruebas de la planta.</li><li>Declaración TE4 ante la SEC como instaladores autorizados.</li><li>Coordinación del cambio de medidor y puesta en marcha.</li></ul>\n<h2>Preguntas frecuentes</h2>\n<h3>¿Qué es el Net Billing?</h3>\n<p>Es el sistema de facturación neta de la Ley de Generación Distribuida. Tu empresa consume la energía que generan sus paneles solares y la energía que sobra se inyecta a la red; la distribuidora la valoriza y la descuenta de tu cuenta de luz.</p>\n<h3>¿Qué potencia puede tener mi planta solar con Net Billing?</h3>\n<p>La ley permite conectar equipos de generación de hasta 300 kW de capacidad instalada por cliente.</p>\n<h3>¿Qué es la declaración TE4?</h3>\n<p>Es el trámite ante la Superintendencia de Electricidad y Combustibles (SEC) que declara la instalación fotovoltaica. Debe hacerlo un instalador autorizado, y es requisito para que la distribuidora conecte la planta a la red.</p>\n<h3>¿Cuánto tiempo toma recuperar la inversión?</h3>\n<p>Por lo general entre 5 y 6 años, según tu consumo, tarifa y espacio disponible. En la evaluación sin costo te entregamos el cálculo de ROI y plazo de recuperación para tu caso.</p>\n<h3>¿Qué necesito para cotizar?</h3>\n<p>Tu última boleta de electricidad y la ubicación donde se instalaría el sistema (techo o terreno).</p>",
+  "contenido": "<p>El <strong>Net Billing</strong> es el sistema de facturación neta de la Ley de Generación Distribuida. Permite que tu empresa genere su propia energía con paneles solares, consuma lo que necesita y entregue a la red la energía que sobra. La distribuidora valoriza esos excedentes y los descuenta de tu cuenta de luz.</p>\n<h2>Cómo funciona</h2>\n<ol><li>Tus paneles generan energía durante el día.</li><li>Tu empresa consume primero esa energía, sin pagarla a la distribuidora.</li><li>Lo que sobra se inyecta a la red a través de un medidor bidireccional.</li><li>La distribuidora descuenta el valor de esa energía en tus boletas siguientes.</li></ol>\n<h2>Qué hacemos nosotros</h2>\n<ul><li>Evaluación del consumo y dimensionamiento de la planta.</li><li>Solicitud de conexión ante la distribuidora (en el Maule, principalmente CGE).</li><li>Ingeniería, instalación y pruebas de la planta.</li><li>Declaración TE4 ante la SEC como instaladores autorizados.</li><li>Coordinación del cambio de medidor y puesta en marcha.</li></ul>\n<h2>Excedentes para otras cuentas de tu mismo RUT</h2>\n<p>Si tu planta genera más de lo que consume ese empalme, puedes redistribuir las inyecciones hacia otras cuentas de luz asociadas al mismo RUT de la empresa o del propietario, como otro local, un predio o una bodega, siempre que sean de la misma compañía distribuidora. Así aprovechas toda la energía que produces.</p>\n<h2>Preguntas frecuentes</h2>\n<h3>¿Qué es el Net Billing?</h3>\n<p>Es el sistema de facturación neta de la Ley de Generación Distribuida. Tu empresa consume la energía que generan sus paneles solares y la energía que sobra se inyecta a la red; la distribuidora la valoriza y la descuenta de tu cuenta de luz.</p>\n<h3>¿Qué potencia puede tener mi planta solar con Net Billing?</h3>\n<p>La ley permite conectar equipos de generación de hasta 300 kW de capacidad instalada por cliente.</p>\n<h3>¿Qué es la declaración TE4?</h3>\n<p>Es el trámite ante la Superintendencia de Electricidad y Combustibles (SEC) que declara la instalación fotovoltaica. Debe hacerlo un instalador autorizado, y es requisito para que la distribuidora conecte la planta a la red.</p>\n<h3>¿Cuánto tiempo toma recuperar la inversión?</h3>\n<p>Por lo general entre 5 y 6 años, según tu consumo, tarifa y espacio disponible. En la evaluación sin costo te entregamos el cálculo de ROI y plazo de recuperación para tu caso.</p>\n<h3>¿Qué necesito para cotizar?</h3>\n<p>Tu última boleta de electricidad y la ubicación donde se instalaría el sistema (techo o terreno).</p>",
   "seo": {
    "kw": "proyectos net billing",
    "titulo": "Proyectos Net Billing para empresas en el Maule | Maxop",

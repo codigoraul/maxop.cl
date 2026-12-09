@@ -6,3 +6,4 @@ dist/
 
 # Paquetes temporales
 *.tgz
+hdr/
