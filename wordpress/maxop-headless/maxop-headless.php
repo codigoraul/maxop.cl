@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Maxop Headless
  * Description: Convierte este WordPress en el panel de contenido de maxop.cl (Astro). Agrega Servicios, la página "Datos de contacto" y el endpoint del formulario de cotización.
- * Version: 1.2.0
+ * Version: 1.3.0
  * Author: diseñopaginas.cl
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -555,4 +555,23 @@ add_action('admin_init', function () {
     if (in_array(get_option('blogname'), ['My Blog', 'Mi blog', 'Mi sitio', ''], true)) update_option('blogname', 'Maxop');
     maxop_cargar_seo();
     update_option('maxop_seo_cargado', '1');
+});
+
+/* =========================================================
+ * 6. Texto completo de los servicios (servicios-contenido.json).
+ *    Se carga una sola vez y solo reemplaza textos cortos (menos de 150 palabras),
+ *    así no pisa un servicio que ya se haya redactado a mano.
+ * ========================================================= */
+add_action('admin_init', function () {
+    if (get_option('maxop_contenido_cargado') === '1' || !current_user_can('manage_options')) return;
+    $json = @file_get_contents(__DIR__ . '/servicios-contenido.json');
+    $textos = $json ? json_decode($json, true) : null;
+    if (!is_array($textos)) return;
+    foreach ($textos as $slug => $html) {
+        $p = get_posts(['name' => $slug, 'post_type' => 'servicio', 'post_status' => 'any', 'numberposts' => 1]);
+        if (!$p) continue;
+        if (str_word_count(wp_strip_all_tags($p[0]->post_content)) >= 150) continue;
+        wp_update_post(['ID' => $p[0]->ID, 'post_content' => wp_slash($html)]);
+    }
+    update_option('maxop_contenido_cargado', '1');
 });

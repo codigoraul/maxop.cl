@@ -1,3 +1,4 @@
+import contenidos from '../../wordpress/maxop-headless/servicios-contenido.json';
 /**
  * Contenido de respaldo.
  * Se usa solo cuando WordPress no responde o todavía no tiene cargado ese tipo de contenido.
@@ -134,6 +135,12 @@ export const servicios: Servicio[] = [
     orden: 8,
   },
 ];
+
+// Texto completo de cada servicio: misma fuente que carga el plugin en WordPress.
+for (const s of servicios) {
+  const html = (contenidos as Record<string, string>)[s.slug];
+  if (html) s.contenido = html;
+}
 
 /** Logos de clientes: fijos en el código (no se administran desde WP). */
 const logo = (f: string, nombre: string): Cliente => ({ nombre, logo: { url: up(`2025/07/${f}`), alt: nombre } });
