@@ -21,20 +21,24 @@ const mapa = c.mapaUrl || `https://www.google.com/maps?q=${encodeURIComponent(`$
           <li><Icon name="pin" /><div><strong>Dirección</strong>{c.direccion}, {c.comuna}, {c.region}</div></li>
           <li><Icon name="reloj" /><div><strong>Horario</strong>{c.horario}</div></li>
         </ul>
-        <iframe src={mapa} title={`Mapa: ${c.direccion}, ${c.comuna}`} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
       </div>
       <QuoteForm />
     </div>
   </section>
+  <iframe class="mapa" src={mapa} title={`Mapa: ${c.direccion}, ${c.comuna}`} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
 </Base>
 <style>
-  .con { display: grid; grid-template-columns: 1fr 1.25fr; gap: 3rem; align-items: start; }
-  .con__datos ul { list-style: none; padding: 0; margin: 0 0 1.5rem; display: grid; gap: 1.1rem; }
-  .con__datos li { display: flex; gap: 1rem; align-items: flex-start; }
-  .con__datos li > :global(svg) { flex: none; width: 46px; height: 46px; padding: 11px; border-radius: 12px; background: var(--verde-50); color: var(--verde-600); }
-  .con__datos li div { display: grid; }
-  .con__datos strong { color: var(--tinta); }
-  .con__datos a { text-decoration: none; }
-  iframe { width: 100%; height: 280px; border: 0; border-radius: var(--radio); }
+  .con { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(2rem, 4vw, 4rem); align-items: center; }
+  .con__datos { padding: clamp(1.75rem, 3vw, 2.75rem); background: #f6f9f7; border: 1px solid var(--linea); border-radius: 18px; }
+  .con__datos h2 { font-size: clamp(1.3rem, 1.15rem + .6vw, 1.6rem); font-weight: 600; line-height: 1.25; margin: 0 0 1.6rem; color: var(--tinta); }
+  .con__datos ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.25rem; }
+  .con__datos li { display: flex; gap: .85rem; align-items: center; font-size: .93rem; line-height: 1.45; }
+  .con__datos li > :global(svg) { flex: none; width: 38px; height: 38px; padding: 9px; border-radius: 10px; background: #fff; color: var(--tinta); box-shadow: inset 0 0 0 1px var(--linea); }
+  .con__datos li div { display: grid; gap: .1rem; }
+  .con__datos strong { color: var(--tinta); font-size: .78rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+  .con__datos a { text-decoration: none; color: var(--verde-600); font-weight: 500; }
+  .con__datos a:hover { color: var(--verde); text-decoration: underline; }
+  .mapa { display: block; width: 100%; height: 440px; border: 0; }
   @media (max-width: 960px) { .con { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { .mapa { height: 340px; } }
 </style>
