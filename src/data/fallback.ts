@@ -142,6 +142,24 @@ for (const s of servicios) {
   if (html) s.contenido = html;
 }
 
+/**
+ * Fotos nuevas de servicios que reemplazan a la imagen antigua del sitio viejo.
+ * Solo se aplican mientras en WordPress siga la imagen antigua (si se sube otra en WP, manda WP).
+ */
+export const fotosServicio: Record<string, { antigua: string; imagen: { url: string; alt: string } }> = {
+  'iluminacion-en-el-trabajo': {
+    antigua: 'iluminacion-en-el-trabajo',
+    imagen: {
+      url: 'https://images.unsplash.com/photo-1586528116022-aeda1613c63d?fm=jpg&q=75&w=1600&fit=crop',
+      alt: 'Trabajadores en un centro de distribución bien iluminado con luminarias LED',
+    },
+  },
+};
+for (const s of servicios) {
+  const f = fotosServicio[s.slug];
+  if (f) s.imagen = f.imagen;
+}
+
 /** Logos de clientes: fijos en el código (no se administran desde WP). */
 const logo = (f: string, nombre: string): Cliente => ({ nombre, logo: { url: up(`2025/07/${f}`), alt: nombre } });
 export const clientes: Cliente[] = [

@@ -77,6 +77,9 @@ p { margin: 0 0 1em; }
 .contenido-wp li { margin-bottom: .5em; padding-left: .2rem; }
 .contenido-wp img { border-radius: var(--radio); height: auto; margin: 1.2em 0; }
 .contenido-wp li::marker { color: var(--verde); }
+.contenido-wp .antetitulo { display: block; color: var(--naranja); font-weight: 600; font-size: 1rem; letter-spacing: 0; text-transform: none; margin: 2.2em 0 .3em; }
+.contenido-wp .antetitulo::before { display: none; }
+.contenido-wp .antetitulo + h2 { margin-top: 0; }
 
 .migas { font-size: .875rem; color: var(--gris); margin-bottom: 1rem; }
 .migas a { color: var(--verde-600); text-decoration: none; font-weight: 600; }

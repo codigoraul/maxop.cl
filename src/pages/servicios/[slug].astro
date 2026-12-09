@@ -12,6 +12,13 @@ export async function getStaticPaths() {
 }
 interface Props { servicio: Servicio; otros: Servicio[] }
 const { servicio: s, otros } = Astro.props;
+// La foto va después del bloque principal (características), no al final del texto largo.
+// Se ubica en la marca <!--foto--> o, si no existe, después de la primera lista.
+const marca = s.contenido.indexOf('<!--foto-->');
+const finLista = s.contenido.indexOf('</ul>');
+const corte = marca >= 0 ? marca : finLista >= 0 ? finLista + 5 : s.contenido.length;
+const parte1 = s.contenido.slice(0, corte);
+const parte2 = s.contenido.slice(corte).replace('<!--foto-->', '');
 const schema = [{
   '@context': 'https://schema.org', '@type': 'Service', name: s.titulo, description: s.resumen,
   provider: { '@id': 'https://maxop.cl/#empresa' }, areaServed: 'Región del Maule',
@@ -22,12 +29,13 @@ const schema = [{
   <section class="seccion">
     <div class="contenedor det">
       <article>
-        <div class="contenido-wp" set:html={s.contenido} />
+        <div class="contenido-wp" set:html={parte1} />
         {s.imagen && (
           <figure class="foto">
             <img src={s.imagen.url} alt={s.imagen.alt} loading="lazy" decoding="async" width="1200" height="800" />
           </figure>
         )}
+        {parte2 && <div class="contenido-wp resto" set:html={parte2} />}
       </article>
       <aside>
         <CajaCta />
@@ -42,7 +50,8 @@ const schema = [{
 <style>
   .det { display: grid; grid-template-columns: 1.6fr 1fr; gap: 3rem; align-items: start; }
   aside { position: sticky; top: 100px; display: grid; gap: 1.5rem; }
-  .foto { margin: 2.5rem 0 0; max-width: 760px; }
+  .foto { margin: 1.5rem 0 .5rem; max-width: 760px; }
+  .resto { margin-top: 2.2rem; }
   .foto img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radio); box-shadow: 0 18px 40px -24px rgba(0,0,0,.35); }
   .otros { background: var(--fondo); border-radius: var(--radio); padding: 1.5rem; }
   .otros ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .3rem; }

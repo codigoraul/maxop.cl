@@ -8,6 +8,7 @@
  */
 import * as fb from '../data/fallback';
 import { articulosMuestra } from '../data/articulos-muestra';
+import textosServicios from '../../wordpress/maxop-headless/servicios-contenido.json';
 import type { Articulo, Contacto, Imagen, Servicio } from './types';
 
 const WP_URL = (import.meta.env.WP_URL ?? 'https://maxop.cl/admin').replace(/\/$/, '');
@@ -61,6 +62,19 @@ async function list<M>(type: string): Promise<WPItem<M>[] | null> {
 }
 
 /* ---------- Servicios ---------- */
+// Si en WordPress el servicio aún tiene el texto corto antiguo, se usa el texto completo del repo
+// (el mismo que carga el plugin). Cuando se redacta algo largo en WP, manda WP.
+// Título de Yoast, salvo el automático con el nombre por defecto de WordPress ("My Blog").
+const yoastTitulo = (t?: string) => (t && !/my blog|mi blog/i.test(t) ? decode(t) : undefined);
+function fotoServicio(slug: string, img?: Imagen): Imagen | undefined {
+  const f = fb.fotosServicio[slug];
+  return f && (!img || img.url.includes(f.antigua)) ? f.imagen : img;
+}
+function textoServicio(slug: string, html: string): string {
+  const largo = (textosServicios as Record<string, string>)[slug];
+  return largo && strip(html).split(' ').length < 150 ? largo : html;
+}
+
 type ServicioMeta = Pick<Servicio, 'resumen' | 'icono' | 'destacado' | 'seoTitulo' | 'seoDescripcion'>;
 export async function getServicios(): Promise<Servicio[]> {
   const data = await list<ServicioMeta>('servicio');
@@ -68,13 +82,13 @@ export async function getServicios(): Promise<Servicio[]> {
   return data.map((s, i) => ({
     slug: s.slug,
     titulo: decode(s.title.rendered),
-    contenido: s.content.rendered,
-    imagen: featured(s),
+    contenido: textoServicio(s.slug, s.content.rendered),
+    imagen: fotoServicio(s.slug, featured(s)),
     orden: s.menu_order ?? i,
     resumen: s.maxop?.resumen || strip(s.excerpt?.rendered),
     icono: s.maxop?.icono || 'rayo',
     destacado: !!s.maxop?.destacado,
-    seoTitulo: decode(s.yoast_head_json?.title) || s.maxop?.seoTitulo,
+    seoTitulo: yoastTitulo(s.yoast_head_json?.title) || s.maxop?.seoTitulo,
     seoDescripcion: decode(s.yoast_head_json?.description) || s.maxop?.seoDescripcion,
   }));
 }
@@ -112,7 +126,7 @@ export async function getArticulos(): Promise<Articulo[]> {
     contenido: p.content.rendered,
     fecha: p.date ?? '',
     imagen: featured(p),
-    seoTitulo: decode(p.yoast_head_json?.title) || undefined,
+    seoTitulo: yoastTitulo(p.yoast_head_json?.title),
     seoDescripcion: decode(p.yoast_head_json?.description) || undefined,
   }));
 }
