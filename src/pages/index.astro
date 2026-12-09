@@ -5,15 +5,14 @@ import HeroSlider from '../components/HeroSlider.astro';
 import ServiceCard from '../components/ServiceCard.astro';
 import CtaBand from '../components/CtaBand.astro';
 import ArticleCard from '../components/ArticleCard.astro';
-import { getArticulos, getContacto, getServicios } from '../lib/wp';
-import { sectores } from '../data/sectores';
+import { getArticulos, getContacto, getEnergia, getServicios } from '../lib/wp';
 import { clientes, remoto } from '../data/fallback';
 
 const c = await getContacto();
 const servicios = await getServicios();
 const destacados = servicios.filter((s) => s.destacado).slice(0, 3);
 const articulos = (await getArticulos()).slice(0, 3);
-const iconosSector: Record<string, string> = { 'agroindustria-y-riego': 'hoja', 'plantas-industriales': 'fabrica', 'locales-comerciales': 'tienda' };
+const { sectores } = await getEnergia();
 const pasos = [
   { t: 'Evaluación sin costo', d: 'Analizamos tu boleta, tarifa y espacio disponible en techo o suelo.' },
   { t: 'Propuesta técnica y financiera', d: 'Dimensionamiento, generación estimada, ROI y plazo de recuperación.' },
@@ -37,7 +36,7 @@ const pasos = [
       <div class="grid grid--3">
         {sectores.map((s) => (
           <a href={`/energia-solar/${s.slug}/`} class="tarjeta sector">
-            <span class="sector__icono"><Icon name={iconosSector[s.slug] ?? 'sol'} size={28} /></span>
+            <span class="sector__icono"><Icon name={s.icono ?? 'sol'} size={28} /></span>
             <h3>{s.titulo}</h3>
             <p>{s.bajada}</p>
             <span class="sector__mas">Ver solución <Icon name="flecha" size={18} /></span>

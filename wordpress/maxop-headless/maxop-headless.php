@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Maxop Headless
  * Description: Convierte este WordPress en el panel de contenido de maxop.cl (Astro). Agrega Servicios, la página "Datos de contacto" y el endpoint del formulario de cotización.
- * Version: 1.3.0
+ * Version: 1.4.1
  * Author: diseñopaginas.cl
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -113,7 +113,7 @@ function maxop_campos(): array {
             'telefono' => ['Teléfono (como se muestra)', 'text', '+56 9 9432 9729'],
             'whatsapp' => ['WhatsApp (solo números con 56)', 'text', '56994329729'],
             'email' => ['Email público', 'email'],
-            'email_formulario' => ['Email que recibe las cotizaciones', 'email', 'Si queda vacío se usa el email público'],
+            'email_formulario' => ['Emails que reciben las cotizaciones', 'emails', 'Uno o varios, separados por coma. Si queda vacío se usa el email público'],
             'direccion' => ['Dirección', 'text', 'Manuel Rodríguez 851'],
             'comuna' => ['Comuna', 'text'],
             'region' => ['Región', 'text', 'Región del Maule'],
@@ -171,6 +171,7 @@ function maxop_sanitizar($in): array {
             $v = wp_unslash($in[$k] ?? '');
             switch ($def[1]) {
                 case 'email': $out[$k] = sanitize_email($v); break;
+                case 'emails': $out[$k] = implode(', ', array_filter(array_map('sanitize_email', explode(',', $v)), 'is_email')); break;
                 case 'url': $out[$k] = esc_url_raw($v); break;
                 case 'number': $out[$k] = absint($v); break;
                 case 'imagen': $out[$k] = absint($v); break;
@@ -218,7 +219,7 @@ function maxop_pagina_ajustes() {
                         <input type="password" id="maxop_<?php echo esc_attr($k); ?>" name="<?php echo esc_attr($name); ?>" value="" autocomplete="new-password" class="regular-text" placeholder="<?php echo $val ? '•••••••• (guardado)' : 'Pega aquí el token'; ?>">
                         <?php if ($val) : ?><label style="margin-left:8px"><input type="checkbox" name="<?php echo esc_attr(MAXOP_OPCION); ?>[github_token_borrar]" value="1"> Borrar token</label><?php endif; ?>
                     <?php else : ?>
-                        <input type="<?php echo esc_attr($def[1]); ?>" id="maxop_<?php echo esc_attr($k); ?>" name="<?php echo esc_attr($name); ?>" value="<?php echo esc_attr($val); ?>" class="regular-text">
+                        <input type="<?php echo esc_attr($def[1] === 'emails' ? 'text' : $def[1]); ?>" id="maxop_<?php echo esc_attr($k); ?>" name="<?php echo esc_attr($name); ?>" value="<?php echo esc_attr($val); ?>" class="regular-text">
                     <?php endif; ?>
                     <?php if (!empty($def[2])) : ?><p class="description"><?php echo esc_html($def[2]); ?></p><?php endif; ?>
                     </td></tr>
@@ -333,6 +334,8 @@ function maxop_cotizacion(WP_REST_Request $req) {
     $o = get_option(MAXOP_OPCION, []);
     $para = !empty($o['email_formulario']) ? $o['email_formulario'] : (!empty($o['email']) ? $o['email'] : get_option('admin_email'));
 
+    $para = array_values(array_filter(array_map('trim', explode(',', $para)), 'is_email')) ?: get_option('admin_email');
+
     $cuerpo = "Nueva solicitud de cotización desde maxop.cl\n\n";
     foreach ($campos as $k => $l) if ($v[$k] !== '') $cuerpo .= "$l: {$v[$k]}\n";
 
@@ -372,7 +375,7 @@ function maxop_publicar(): void {
 }
 
 add_action('transition_post_status', function ($nuevo, $viejo, $post) {
-    if (!in_array($post->post_type, ['servicio', 'post'], true)) return;
+    if (!in_array($post->post_type, ['servicio', 'energia', 'post'], true)) return;
     if ($nuevo !== 'publish' && $viejo !== 'publish') return; // borradores no publican
     if (wp_is_post_revision($post) || wp_is_post_autosave($post)) return;
     maxop_publicar();
@@ -574,4 +577,108 @@ add_action('admin_init', function () {
         wp_update_post(['ID' => $p[0]->ID, 'post_content' => wp_slash($html)]);
     }
     update_option('maxop_contenido_cargado', '1');
+});
+
+/* =========================================================
+ * 7. Energía solar: páginas por sector (Agro, Industria, Comercio) y Net Billing.
+ *    Se editan como los servicios y se publican solas al guardar.
+ *    El slug "net-billing" se publica en maxop.cl/net-billing/; los demás en /energia-solar/<slug>/.
+ * ========================================================= */
+add_action('init', function () {
+    register_post_type('energia', [
+        'labels' => [
+            'name' => 'Energía solar', 'singular_name' => 'Página de energía solar', 'add_new' => 'Añadir página',
+            'add_new_item' => 'Añadir página de energía solar', 'edit_item' => 'Editar página de energía solar', 'all_items' => 'Todas las páginas',
+        ],
+        'public' => true,
+        'show_in_rest' => true,
+        'rest_base' => 'energia',
+        'menu_icon' => 'dashicons-admin-site-alt3',
+        'menu_position' => 6,
+        'has_archive' => false,
+        'rewrite' => ['slug' => 'energia-solar'],
+        'supports' => ['title', 'editor', 'thumbnail', 'page-attributes'],
+    ]);
+});
+
+add_action('add_meta_boxes', function () {
+    add_meta_box('maxop_energia', 'Datos de la página para el sitio', 'maxop_metabox_energia', 'energia', 'normal', 'high');
+});
+
+function maxop_metabox_energia(WP_Post $post) {
+    wp_nonce_field('maxop_energia', 'maxop_energia_nonce');
+    $m = fn($k) => get_post_meta($post->ID, $k, true);
+    $icono = $m('maxop_icono') ?: 'sol';
+    ?>
+    <p><label><strong>Nombre corto</strong> (menú y pie de página, p. ej. "Agro y riego")<br>
+        <input type="text" name="maxop_nombre_corto" style="width:100%" value="<?php echo esc_attr($m('maxop_nombre_corto')); ?>"></label></p>
+    <p><label><strong>Bajada</strong> (frase bajo el título y en las tarjetas)<br>
+        <textarea name="maxop_bajada" rows="2" style="width:100%"><?php echo esc_textarea($m('maxop_bajada')); ?></textarea></label></p>
+    <p><label><strong>Beneficios</strong> (uno por línea, se muestran como recuadros con check)<br>
+        <textarea name="maxop_beneficios" rows="5" style="width:100%"><?php echo esc_textarea($m('maxop_beneficios')); ?></textarea></label></p>
+    <p><label><strong>Ícono</strong><br><select name="maxop_icono">
+        <?php foreach (maxop_iconos() as $k => $v) : ?>
+            <option value="<?php echo esc_attr($k); ?>" <?php selected($icono, $k); ?>><?php echo esc_html($v); ?></option>
+        <?php endforeach; ?>
+    </select></label></p>
+    <p class="description">La foto es la <strong>Imagen destacada</strong>. El orden en el menú se define en "Atributos &gt; Orden".
+    En el texto, las preguntas frecuentes van bajo un título "Preguntas frecuentes", cada pregunta como Encabezado 3 y su respuesta en un párrafo.</p>
+    <?php
+}
+
+add_action('save_post_energia', function ($post_id) {
+    if (!isset($_POST['maxop_energia_nonce']) || !wp_verify_nonce($_POST['maxop_energia_nonce'], 'maxop_energia')) return;
+    if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) return;
+    if (!current_user_can('edit_post', $post_id)) return;
+    update_post_meta($post_id, 'maxop_nombre_corto', sanitize_text_field(wp_unslash($_POST['maxop_nombre_corto'] ?? '')));
+    update_post_meta($post_id, 'maxop_bajada', sanitize_textarea_field(wp_unslash($_POST['maxop_bajada'] ?? '')));
+    update_post_meta($post_id, 'maxop_beneficios', sanitize_textarea_field(wp_unslash($_POST['maxop_beneficios'] ?? '')));
+    $icono = sanitize_key($_POST['maxop_icono'] ?? 'sol');
+    update_post_meta($post_id, 'maxop_icono', array_key_exists($icono, maxop_iconos()) ? $icono : 'sol');
+});
+
+add_action('rest_api_init', function () {
+    register_rest_field('energia', 'maxop', [
+        'get_callback' => function ($p) {
+            $id = $p['id'];
+            $ben = array_values(array_filter(array_map('trim', explode("\n", (string) get_post_meta($id, 'maxop_beneficios', true)))));
+            return [
+                'nombreCorto' => (string) get_post_meta($id, 'maxop_nombre_corto', true),
+                'bajada' => (string) get_post_meta($id, 'maxop_bajada', true),
+                'beneficios' => $ben,
+                'icono' => get_post_meta($id, 'maxop_icono', true) ?: 'sol',
+            ];
+        },
+        'schema' => ['type' => 'object', 'context' => ['view', 'edit']],
+    ]);
+});
+
+/* Contenido inicial (energia-contenido.json): crea las 4 páginas con su texto y su SEO de Yoast, una sola vez. */
+add_action('admin_init', function () {
+    if (get_option('maxop_energia_cargado') === '1' || !current_user_can('manage_options')) return;
+    $json = @file_get_contents(__DIR__ . '/energia-contenido.json');
+    $paginas = $json ? json_decode($json, true) : null;
+    if (!is_array($paginas)) return;
+    foreach ($paginas as $e) {
+        $existe = get_posts(['name' => $e['slug'], 'post_type' => 'energia', 'post_status' => 'any', 'numberposts' => 1]);
+        if ($existe) continue;
+        $id = wp_insert_post([
+            'post_type' => 'energia', 'post_status' => 'publish', 'post_name' => $e['slug'],
+            'post_title' => $e['titulo'], 'post_content' => wp_slash($e['contenido']), 'menu_order' => (int) $e['orden'],
+        ]);
+        if (!$id || is_wp_error($id)) continue;
+        update_post_meta($id, 'maxop_nombre_corto', $e['nombreCorto']);
+        update_post_meta($id, 'maxop_bajada', $e['bajada']);
+        update_post_meta($id, 'maxop_beneficios', implode("\n", $e['beneficios']));
+        update_post_meta($id, 'maxop_icono', $e['icono']);
+        $s = $e['seo'];
+        update_post_meta($id, '_yoast_wpseo_title', $s['titulo']);
+        update_post_meta($id, '_yoast_wpseo_metadesc', $s['desc']);
+        update_post_meta($id, '_yoast_wpseo_focuskw', $s['kw']);
+        $rel = array_map(fn($r) => ['keyword' => $r[0], 'score' => 0], $s['rel']);
+        update_post_meta($id, '_yoast_wpseo_focuskeywords', wp_slash(wp_json_encode($rel, JSON_UNESCAPED_UNICODE)));
+        $sin = array_merge([$s['sin']], array_map(fn($r) => $r[1], $s['rel']));
+        update_post_meta($id, '_yoast_wpseo_keywordsynonyms', wp_slash(wp_json_encode($sin, JSON_UNESCAPED_UNICODE)));
+    }
+    update_option('maxop_energia_cargado', '1');
 });

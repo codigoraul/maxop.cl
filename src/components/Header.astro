@@ -1,9 +1,10 @@
 ---
 import Icon from './Icon.astro';
-import { sectores } from '../data/sectores';
+import { getEnergia } from '../lib/wp';
 import type { Contacto, Servicio } from '../lib/types';
 interface Props { contacto: Contacto; servicios: Servicio[] }
 const { contacto, servicios } = Astro.props;
+const { sectores, netBilling } = await getEnergia();
 const path = Astro.url.pathname;
 const activo = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 const tel = contacto.telefono.replace(/[^+\d]/g, '');
@@ -33,7 +34,7 @@ const tel = contacto.telefono.replace(/[^+\d]/g, '');
         <button type="button" class="nav__toggle" aria-label="Ver soluciones de energía solar" aria-expanded="false"><Icon name="chevron" size={18} /></button>
       <div class="nav__sub">
           {sectores.map((s) => <a href={`/energia-solar/${s.slug}/`}>{s.titulo}</a>)}
-          <a href="/net-billing/">Net Billing para empresas</a>
+          <a href="/net-billing/">{netBilling.titulo}</a>
       </div>
       </div>
       <div class="nav__grupo">

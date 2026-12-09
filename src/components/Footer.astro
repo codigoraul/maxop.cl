@@ -1,9 +1,10 @@
 ---
 import Icon from './Icon.astro';
-import { sectores } from '../data/sectores';
+import { getEnergia } from '../lib/wp';
 import type { Contacto, Servicio } from '../lib/types';
 interface Props { contacto: Contacto; servicios: Servicio[] }
 const { contacto, servicios } = Astro.props;
+const { sectores, netBilling } = await getEnergia();
 const tel = contacto.telefono.replace(/[^+\d]/g, '');
 const anio = new Date().getFullYear();
 ---
@@ -22,7 +23,7 @@ const anio = new Date().getFullYear();
       <h3>Energía solar</h3>
       <ul>
         {sectores.map((s) => <li><a href={`/energia-solar/${s.slug}/`}>{s.nombreCorto}</a></li>)}
-        <li><a href="/net-billing/">Net Billing</a></li>
+        <li><a href="/net-billing/">{netBilling.nombreCorto}</a></li>
       </ul>
     </div>
     <div>

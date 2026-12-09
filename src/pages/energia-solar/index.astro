@@ -3,8 +3,8 @@ import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
 import CtaBand from '../../components/CtaBand.astro';
-import { sectores } from '../../data/sectores';
-const iconos: Record<string, string> = { 'agroindustria-y-riego': 'hoja', 'plantas-industriales': 'fabrica', 'locales-comerciales': 'tienda' };
+import { getEnergia } from '../../lib/wp';
+const { sectores } = await getEnergia();
 ---
 <Base title="Energía solar y paneles solares para empresas en la Región del Maule | Maxop" description="Proyectos fotovoltaicos para agroindustria, plantas industriales y comercio en Talca, Curicó y Linares. Generación solar con Net Billing y certificación SEC.">
   <PageHero titulo="Energía solar para empresas en la Región del Maule" bajada="Diseñamos y construimos proyectos fotovoltaicos a la medida de cada sector productivo, con retorno de inversión calculado sobre tu consumo real." migas={[{ href: '', label: 'Energía solar' }]} imagen="/img/wp/2025/07/instalacion-electrica-para-su-proyecto.jpg" />
@@ -12,7 +12,7 @@ const iconos: Record<string, string> = { 'agroindustria-y-riego': 'hoja', 'plant
     <div class="contenedor grid grid--3">
       {sectores.map((s) => (
         <a href={`/energia-solar/${s.slug}/`} class="tarjeta sec">
-          <span class="sec__i"><Icon name={iconos[s.slug] ?? 'sol'} size={28} /></span>
+          <span class="sec__i"><Icon name={s.icono ?? 'sol'} size={28} /></span>
           <h2>{s.titulo}</h2>
           <p>{s.bajada}</p>
           <ul>{s.beneficios.map((b) => <li><Icon name="check" size={16} /> {b}</li>)}</ul>

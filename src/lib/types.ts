@@ -16,7 +16,7 @@ export interface Servicio {
   seoDescripcion?: string;
 }
 
-/** Landings por sector: contenido fijo en el código (src/data/sectores.ts), no en WP. */
+/** Páginas de "Energía solar" (sectores y Net Billing): se editan en WP (tipo "energia"). */
 export interface Sector {
   slug: string;
   titulo: string; // "Energía solar para agroindustria y riego"
@@ -25,8 +25,9 @@ export interface Sector {
   contenido: string; // HTML
   beneficios: string[];
   imagen?: Imagen;
-  seoTitulo: string;
-  seoDescripcion: string;
+  icono?: string;
+  seoTitulo?: string;
+  seoDescripcion?: string;
 }
 
 export interface Contacto {

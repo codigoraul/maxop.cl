@@ -48,5 +48,9 @@ Options -Indexes
 DirectoryIndex index.html
 ErrorDocument 404 ${base}/404.html
 Header set X-Robots-Tag "noindex, nofollow"
+# Que el navegador no muestre páginas viejas después de publicar
+<FilesMatch "\\.html$">
+  Header set Cache-Control "no-cache, must-revalidate"
+</FilesMatch>
 `);
 console.log(`[subcarpeta] ${n} archivos ajustados para ${base}/`);

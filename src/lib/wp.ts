@@ -9,7 +9,8 @@
 import * as fb from '../data/fallback';
 import { articulosMuestra } from '../data/articulos-muestra';
 import textosServicios from '../../wordpress/maxop-headless/servicios-contenido.json';
-import type { Articulo, Contacto, Imagen, Servicio } from './types';
+import energiaInicial from '../../wordpress/maxop-headless/energia-contenido.json';
+import type { Articulo, Contacto, Imagen, Sector, Servicio } from './types';
 
 const WP_URL = (import.meta.env.WP_URL ?? 'https://maxop.cl/admin').replace(/\/$/, '');
 const API = `${WP_URL}/wp-json`;
@@ -93,6 +94,51 @@ export async function getServicios(): Promise<Servicio[]> {
     seoTitulo: yoastTitulo(s.yoast_head_json?.title) || s.maxop?.seoTitulo,
     seoDescripcion: decode(s.yoast_head_json?.description) || s.maxop?.seoDescripcion,
   }));
+}
+
+/* ---------- Energía solar: sectores y Net Billing ---------- */
+type EnergiaMeta = { nombreCorto?: string; bajada?: string; beneficios?: string[]; icono?: string };
+type EnergiaInicial = { slug: string; titulo: string; nombreCorto: string; bajada: string; beneficios: string[]; icono: string; contenido: string; seo: { titulo: string; desc: string } };
+const energiaRespaldo: Sector[] = (energiaInicial as EnergiaInicial[]).map((e) => ({
+  slug: e.slug, titulo: e.titulo, nombreCorto: e.nombreCorto, bajada: e.bajada, contenido: e.contenido,
+  beneficios: e.beneficios, icono: e.icono, seoTitulo: e.seo.titulo, seoDescripcion: e.seo.desc,
+}));
+
+/** Devuelve los sectores (para menú, portada y /energia-solar/) y la página de Net Billing. */
+export async function getEnergia(): Promise<{ sectores: Sector[]; netBilling: Sector }> {
+  const data = await list<EnergiaMeta>('energia');
+  const todos: Sector[] = data?.length
+    ? data.map((e) => {
+        const ref = energiaRespaldo.find((r) => r.slug === e.slug);
+        return {
+          slug: e.slug,
+          titulo: decode(e.title.rendered),
+          nombreCorto: e.maxop?.nombreCorto || ref?.nombreCorto || decode(e.title.rendered),
+          bajada: e.maxop?.bajada || ref?.bajada || '',
+          contenido: e.content.rendered,
+          beneficios: e.maxop?.beneficios?.length ? e.maxop.beneficios : ref?.beneficios ?? [],
+          icono: e.maxop?.icono || ref?.icono,
+          imagen: featured(e),
+          seoTitulo: yoastTitulo(e.yoast_head_json?.title) || ref?.seoTitulo,
+          seoDescripcion: decode(e.yoast_head_json?.description) || ref?.seoDescripcion,
+        };
+      })
+    : energiaRespaldo;
+  const netBilling = todos.find((e) => e.slug === 'net-billing') ?? energiaRespaldo.find((e) => e.slug === 'net-billing')!;
+  return { sectores: todos.filter((e) => e.slug !== 'net-billing'), netBilling };
+}
+
+/** Separa las "Preguntas frecuentes" (h3 + párrafos) del resto del texto, para mostrarlas como acordeón. */
+export function separarFaq(html: string): { cuerpo: string; faqs: { q: string; a: string }[] } {
+  const m = html.match(/<h2[^>]*>\s*Preguntas frecuentes\s*<\/h2>/i);
+  if (!m || m.index === undefined) return { cuerpo: html, faqs: [] };
+  const cuerpo = html.slice(0, m.index);
+  const resto = html.slice(m.index + m[0].length);
+  const faqs: { q: string; a: string }[] = [];
+  const re = /<h3[^>]*>([\s\S]*?)<\/h3>([\s\S]*?)(?=<h[23][^>]*>|$)/gi;
+  let r: RegExpExecArray | null;
+  while ((r = re.exec(resto))) faqs.push({ q: strip(r[1]), a: r[2].trim() });
+  return { cuerpo, faqs };
 }
 
 /* ---------- Datos de contacto y portada (página de ajustes) ---------- */
