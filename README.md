@@ -50,4 +50,5 @@ Secrets del repositorio (Settings → Secrets and variables → Actions):
 | `FTP_SERVER` | servidor FTP de cPanel, p. ej. `ftp.maxop.cl` |
 | `FTP_USERNAME` | usuario de la cuenta FTP (completo, con `@maxop.cl` si lo tiene) |
 | `FTP_PASSWORD` | contraseña de esa cuenta FTP |
-| `FTP_SERVER_DIR` | opcional. Vacío si la cuenta FTP apunta a `public_html`; `public_html/` si es la cuenta principal de cPanel |
+
+La carpeta de destino está fija en el workflow (`server-dir: public_html/`, para la cuenta principal de cPanel). Si se usa una cuenta FTP que ya apunta a `public_html`, cambiarla a `./`.

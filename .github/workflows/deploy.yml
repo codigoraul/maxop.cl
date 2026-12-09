@@ -43,7 +43,8 @@ jobs:
           protocol: ftps
           security: loose
           local-dir: ./dist/
-          server-dir: ${{ secrets.FTP_SERVER_DIR || './' }}
+          # Cuenta principal de cPanel: public_html/. Cuenta FTP creada apuntando a public_html: ./
+          server-dir: public_html/
           # Nunca tocar el WordPress headless ni lo que no subió este flujo.
           exclude: |
             **/.git*
