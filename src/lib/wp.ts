@@ -152,12 +152,8 @@ export async function getContacto(): Promise<Contacto> {
       (merged as Record<string, unknown>)[k] = v;
     }
   }
-  // Diapositiva sin imagen en WP => imagen de respaldo.
-  merged.slides = merged.slides.map((sl, i) => {
-    if (sl.imagen) return sl;
-    const ref = fb.contacto.slides[i] ?? fb.contacto.slides[0];
-    return { ...sl, imagen: ref.imagen, espejo: ref.espejo, posicion: ref.posicion, imagenMovil: ref.imagenMovil };
-  });
+  // La portada (slider) es fija en el código: no se administra desde WP.
+  merged.slides = fb.contacto.slides;
   return merged;
 }
 

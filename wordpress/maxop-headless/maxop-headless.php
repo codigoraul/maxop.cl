@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Maxop Headless
  * Description: Convierte este WordPress en el panel de contenido de maxop.cl (Astro). Agrega Servicios, la página "Datos de contacto" y el endpoint del formulario de cotización.
- * Version: 1.4.1
+ * Version: 1.4.2
  * Author: diseñopaginas.cl
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -106,52 +106,19 @@ add_action('rest_api_init', function () {
  * ========================================================= */
 function maxop_campos(): array {
     return [
-        'Empresa' => [
-            'empresa' => ['Nombre de la empresa', 'text'],
+        'Formulario de cotización' => [
+            'email_formulario' => ['Correos que reciben las cotizaciones', 'emails', 'Uno o varios, separados por coma. Ej: gerardo.ojeda.rojas@gmail.com, contacto@maxop.cl'],
         ],
-        'Contacto' => [
-            'telefono' => ['Teléfono (como se muestra)', 'text', '+56 9 9432 9729'],
-            'whatsapp' => ['WhatsApp (solo números con 56)', 'text', '56994329729'],
-            'email' => ['Email público', 'email'],
-            'email_formulario' => ['Emails que reciben las cotizaciones', 'emails', 'Uno o varios, separados por coma. Si queda vacío se usa el email público'],
-            'direccion' => ['Dirección', 'text', 'Manuel Rodríguez 851'],
-            'comuna' => ['Comuna', 'text'],
-            'region' => ['Región', 'text', 'Región del Maule'],
-            'horario' => ['Horario de atención', 'text', 'Lunes a viernes, 9:30 a 18:00'],
-            'mapa_url' => ['URL de Google Maps para insertar (opcional)', 'url', 'Google Maps > Compartir > Insertar un mapa > copiar solo el src'],
+        'Datos que se muestran en el sitio' => [
+            'telefono' => ['Teléfono', 'text', 'Ej: +56 9 9432 9729'],
+            'whatsapp' => ['WhatsApp (solo números, con 56)', 'text', 'Ej: 56994329729'],
+            'email' => ['Email', 'email', 'Ej: contacto@maxop.cl'],
+            'direccion' => ['Dirección', 'text', 'Ej: Manuel Rodríguez 851'],
+            'comuna' => ['Comuna', 'text', 'Ej: Linares'],
+            'horario' => ['Horario de atención', 'text', 'Ej: Lunes a viernes, 9:30 a 18:00'],
         ],
-        'Redes sociales' => [
-            'facebook' => ['Facebook', 'url'],
-            'linkedin' => ['LinkedIn', 'url'],
-            'instagram' => ['Instagram', 'url'],
-        ],
-        'Portada' => [
-            'anios_experiencia' => ['Años de experiencia', 'number'],
-            'zona_cobertura' => ['Comunas que atienden (separadas por coma)', 'text', 'Linares, Talca, Curicó…'],
-        ],
-        'Publicación automática' => [
-            'github_token' => ['Token de GitHub', 'password', 'Token "fine-grained" con acceso solo al repositorio ' . MAXOP_REPO . ' y permiso Contents: Read and write. Con él, cada vez que guardes un servicio, un artículo o estos datos, el sitio se vuelve a publicar solo (tarda 2 a 3 minutos). Déjalo vacío para conservar el que ya está guardado.'],
-        ],
-        'Slider de portada: diapositiva 1' => [
-            'slide1_titulo' => ['Título', 'text', 'El primero es el título principal (H1): incluye "proyectos fotovoltaicos" o "paneles solares". Deja el título vacío para ocultar la diapositiva.'],
-            'slide1_bajada' => ['Texto (una línea)', 'text'],
-            'slide1_imagen' => ['Imagen de fondo', 'imagen', 'Foto nítida, 1920×900 o más, sin textos ni logos encima'],
-            'slide1_boton_texto' => ['Texto del botón', 'text', 'Ej: Ver soluciones solares'],
-            'slide1_boton_url' => ['Enlace del botón', 'text', 'Ej: /energia-solar/ o /servicios/'],
-        ],
-        'Slider de portada: diapositiva 2' => [
-            'slide2_titulo' => ['Título', 'text', 'Deja vacío para ocultar esta diapositiva'],
-            'slide2_bajada' => ['Texto (una línea)', 'text'],
-            'slide2_imagen' => ['Imagen de fondo', 'imagen', 'Foto nítida, 1920×900 o más, sin textos ni logos encima'],
-            'slide2_boton_texto' => ['Texto del botón', 'text', 'Ej: Ver soluciones solares'],
-            'slide2_boton_url' => ['Enlace del botón', 'text', 'Ej: /energia-solar/ o /servicios/'],
-        ],
-        'Slider de portada: diapositiva 3' => [
-            'slide3_titulo' => ['Título', 'text', 'Deja vacío para ocultar esta diapositiva'],
-            'slide3_bajada' => ['Texto (una línea)', 'text'],
-            'slide3_imagen' => ['Imagen de fondo', 'imagen', 'Foto nítida, 1920×900 o más, sin textos ni logos encima'],
-            'slide3_boton_texto' => ['Texto del botón', 'text', 'Ej: Ver soluciones solares'],
-            'slide3_boton_url' => ['Enlace del botón', 'text', 'Ej: /energia-solar/ o /servicios/'],
+        'Publicación automática (solo para el diseñador web, no modificar)' => [
+            'github_token' => ['Token de GitHub', 'password', 'Déjalo vacío para conservar el que ya está guardado.'],
         ],
     ];
 }
@@ -196,16 +163,22 @@ function maxop_pagina_ajustes() {
     $o = get_option(MAXOP_OPCION, []);
     ?>
     <div class="wrap">
-        <h1>Datos de contacto y portada</h1>
-        <p>Estos datos se muestran en todo el sitio maxop.cl (cabecera, pie de página, contacto y botón de WhatsApp).
-           <strong>Los cambios se ven en el sitio cuando se vuelve a publicar.</strong></p>
+        <h1>Datos de contacto</h1>
+        <?php
+        $err = get_option('maxop_ultimo_error_correo');
+        $ok = get_option('maxop_ultimo_correo_ok');
+        if ($ok) echo '<div class="notice notice-success"><p>Último correo de cotización enviado: ' . esc_html($ok) . '</p></div>';
+        if ($err) echo '<div class="notice notice-error"><p>Último error al enviar correo: ' . esc_html($err) . '</p></div>';
+        ?>
+        <p>Al guardar, el sitio maxop.cl se actualiza solo en 2 a 3 minutos.</p>
         <form method="post" action="options.php">
             <?php settings_fields('maxop_contacto'); ?>
             <?php foreach (maxop_campos() as $titulo => $grupo) : ?>
                 <h2><?php echo esc_html($titulo); ?></h2>
                 <table class="form-table" role="presentation">
                 <?php foreach ($grupo as $k => $def) :
-                    $name = MAXOP_OPCION . "[$k]"; $val = $o[$k] ?? ''; ?>
+                    $name = MAXOP_OPCION . "[$k]"; $val = $o[$k] ?? '';
+                    if ($k === 'email_formulario' && $val === '') $val = MAXOP_EMAILS_COTIZACION; ?>
                     <tr><th scope="row"><label for="maxop_<?php echo esc_attr($k); ?>"><?php echo esc_html($def[0]); ?></label></th><td>
                     <?php if ($def[1] === 'textarea') : ?>
                         <textarea id="maxop_<?php echo esc_attr($k); ?>" name="<?php echo esc_attr($name); ?>" rows="3" class="large-text"><?php echo esc_textarea($val); ?></textarea>
@@ -219,7 +192,7 @@ function maxop_pagina_ajustes() {
                         <input type="password" id="maxop_<?php echo esc_attr($k); ?>" name="<?php echo esc_attr($name); ?>" value="" autocomplete="new-password" class="regular-text" placeholder="<?php echo $val ? '•••••••• (guardado)' : 'Pega aquí el token'; ?>">
                         <?php if ($val) : ?><label style="margin-left:8px"><input type="checkbox" name="<?php echo esc_attr(MAXOP_OPCION); ?>[github_token_borrar]" value="1"> Borrar token</label><?php endif; ?>
                     <?php else : ?>
-                        <input type="<?php echo esc_attr($def[1] === 'emails' ? 'text' : $def[1]); ?>" id="maxop_<?php echo esc_attr($k); ?>" name="<?php echo esc_attr($name); ?>" value="<?php echo esc_attr($val); ?>" class="regular-text">
+                        <input type="<?php echo esc_attr($def[1] === 'emails' ? 'text' : $def[1]); ?>" id="maxop_<?php echo esc_attr($k); ?>" name="<?php echo esc_attr($name); ?>" value="<?php echo esc_attr($val); ?>" class="<?php echo $def[1] === 'emails' ? 'large-text' : 'regular-text'; ?>">
                     <?php endif; ?>
                     <?php if (!empty($def[2])) : ?><p class="description"><?php echo esc_html($def[2]); ?></p><?php endif; ?>
                     </td></tr>
@@ -262,22 +235,6 @@ add_action('rest_api_init', function () {
         'permission_callback' => '__return_true',
         'callback' => function () {
             $o = get_option(MAXOP_OPCION, []);
-            $slides = [];
-            for ($i = 1; $i <= 3; $i++) {
-                if (empty($o["slide{$i}_titulo"])) continue;
-                $img = null;
-                if (!empty($o["slide{$i}_imagen"])) {
-                    $url = wp_get_attachment_image_url((int) $o["slide{$i}_imagen"], 'full');
-                    if ($url) $img = ['url' => $url, 'alt' => (string) get_post_meta((int) $o["slide{$i}_imagen"], '_wp_attachment_image_alt', true)];
-                }
-                $slides[] = [
-                    'titulo' => $o["slide{$i}_titulo"],
-                    'bajada' => $o["slide{$i}_bajada"] ?? '',
-                    'imagen' => $img,
-                    'botonTexto' => $o["slide{$i}_boton_texto"] ?? '',
-                    'botonUrl' => $o["slide{$i}_boton_url"] ?? '',
-                ];
-            }
             $zona = array_values(array_filter(array_map('trim', explode(',', $o['zona_cobertura'] ?? ''))));
             // Solo datos públicos: el email que recibe el formulario NO se expone.
             return [
@@ -293,7 +250,6 @@ add_action('rest_api_init', function () {
                 'facebook' => $o['facebook'] ?? '',
                 'linkedin' => $o['linkedin'] ?? '',
                 'instagram' => $o['instagram'] ?? '',
-                'slides' => $slides,
                 'aniosExperiencia' => (int) ($o['anios_experiencia'] ?? 0) ?: null,
                 'zonaCobertura' => $zona,
             ];
@@ -305,6 +261,17 @@ add_action('rest_api_init', function () {
         'permission_callback' => '__return_true',
         'callback' => 'maxop_cotizacion',
     ]);
+});
+
+const MAXOP_EMAILS_COTIZACION = 'gerardo.ojeda.rojas@gmail.com, contacto@maxop.cl';
+const MAXOP_EMAIL_REMITENTE = 'contacto@maxop.cl';
+
+/* Guarda el último error de correo para verlo en "Datos de contacto". */
+add_action('wp_mail_failed', function ($e) {
+    update_option('maxop_ultimo_error_correo', current_time('mysql') . ' · ' . $e->get_error_message(), false);
+});
+add_action('wp_mail_succeeded', function () {
+    update_option('maxop_ultimo_correo_ok', current_time('mysql'), false);
 });
 
 function maxop_cotizacion(WP_REST_Request $req) {
@@ -332,9 +299,9 @@ function maxop_cotizacion(WP_REST_Request $req) {
     if (!is_email($v['email'])) return new WP_Error('email', 'Email no válido.', ['status' => 400]);
 
     $o = get_option(MAXOP_OPCION, []);
-    $para = !empty($o['email_formulario']) ? $o['email_formulario'] : (!empty($o['email']) ? $o['email'] : get_option('admin_email'));
-
-    $para = array_values(array_filter(array_map('trim', explode(',', $para)), 'is_email')) ?: get_option('admin_email');
+    // Si "Datos de contacto" está vacío se usan los correos pedidos por el cliente (9 dic).
+    $para = !empty($o['email_formulario']) ? $o['email_formulario'] : (!empty($o['email']) ? $o['email'] : MAXOP_EMAILS_COTIZACION);
+    $para = array_values(array_filter(array_map('trim', explode(',', $para)), 'is_email')) ?: explode(', ', MAXOP_EMAILS_COTIZACION);
 
     $cuerpo = "Nueva solicitud de cotización desde maxop.cl\n\n";
     foreach ($campos as $k => $l) if ($v[$k] !== '') $cuerpo .= "$l: {$v[$k]}\n";
@@ -343,7 +310,11 @@ function maxop_cotizacion(WP_REST_Request $req) {
         $para,
         sprintf('Cotización: %s (%s, %s)', $v['empresa'], $v['comuna'], $v['consumo']),
         $cuerpo,
-        ['Reply-To: ' . $v['nombre'] . ' <' . $v['email'] . '>']
+        [
+            // Remitente del propio dominio: lo firman el SPF y el DKIM de maxop.cl y no cae en spam.
+            'From: Web Maxop <' . MAXOP_EMAIL_REMITENTE . '>',
+            'Reply-To: ' . $v['nombre'] . ' <' . $v['email'] . '>',
+        ]
     );
     set_transient($clave, $n + 1, HOUR_IN_SECONDS);
 
@@ -681,4 +652,24 @@ add_action('admin_init', function () {
         update_post_meta($id, '_yoast_wpseo_keywordsynonyms', wp_slash(wp_json_encode($sin, JSON_UNESCAPED_UNICODE)));
     }
     update_option('maxop_energia_cargado', '1');
+});
+
+/* 1.4.2: textos pedidos por el cliente (10 dic) para páginas ya creadas en WP. Se aplica una sola vez. */
+add_action('admin_init', function () {
+    if (get_option('maxop_fix_textos_1') === '1' || !current_user_can('manage_options')) return;
+    $cambios = [
+        'Excedentes a otras cuentas de tu mismo RUT' => 'Excedentes a otras cuentas (mismo RUT y distribuidora)',
+        'Excedentes para otras cuentas de tu mismo RUT' => 'Excedentes a otras cuentas (mismo RUT y distribuidora)',
+        'La instalación toma pocas semanas.' => 'La instalación dependerá de la envergadura de la planta fotovoltaica y si esta será a piso o en techumbre, por lo que se debe evaluar caso a caso.',
+    ];
+    $de = array_keys($cambios); $a = array_values($cambios);
+    foreach (get_posts(['post_type' => ['energia', 'servicio'], 'post_status' => 'any', 'numberposts' => -1]) as $p) {
+        $ben = (string) get_post_meta($p->ID, 'maxop_beneficios', true);
+        $ben2 = str_replace($de, $a, $ben);
+        $txt2 = str_replace($de, $a, $p->post_content);
+        if ($ben2 === $ben && $txt2 === $p->post_content) continue;
+        if ($ben2 !== $ben) update_post_meta($p->ID, 'maxop_beneficios', $ben2);
+        wp_update_post(['ID' => $p->ID, 'post_content' => wp_slash($txt2)]);
+    }
+    update_option('maxop_fix_textos_1', '1');
 });
