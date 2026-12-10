@@ -36,13 +36,17 @@ const comunas = ['Talca', 'Curicó', 'Linares', 'Constitución', 'Cauquenes', 'P
         <select name="sector"><option value="">Selecciona</option><option>Agroindustria / riego</option><option>Industria</option><option>Comercio / oficinas</option><option>Institución pública</option><option>Residencial</option><option>Otro</option></select>
       </label>
     )}
+    <label class="cotizar__full cotizar__archivo"><span>Boleta de luz <em>(opcional, recomendada)</em></span>
+      <input name="boleta" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" />
+      <small>Adjunta tu boleta para una cotización más rápida y precisa (PDF, JPG o PNG, máx.&nbsp;5&nbsp;MB).</small>
+    </label>
     {!compacto && <label class="cotizar__full"><span>Cuéntanos tu proyecto</span><textarea name="mensaje" rows="3" placeholder="Techo o terreno, superficie aproximada, plazos…"></textarea></label>}
     <!-- Trampa anti-spam: los humanos no la ven -->
     <label class="sr-only" aria-hidden="true">No llenar<input name="web" tabindex="-1" autocomplete="off" /></label>
   </div>
   <button class="btn btn--primario" type="submit">Solicitar evaluación gratis <Icon name="flecha" size={18} /></button>
   <p class="cotizar__estado" role="status" aria-live="polite"></p>
-  <p class="cotizar__nota"><Icon name="escudo" size={14} /> Ten a mano tu última boleta de luz. Tus datos no se comparten.</p>
+  <p class="cotizar__nota"><Icon name="escudo" size={14} /> Tus datos y tu boleta no se comparten con terceros.</p>
 </form>
 
 <script>
@@ -57,23 +61,30 @@ const comunas = ['Talca', 'Curicó', 'Linares', 'Constitución', 'Cauquenes', 'P
         form.reportValidity();
         return;
       }
+      const archivo = form.querySelector<HTMLInputElement>('input[name=boleta]')?.files?.[0];
+      if (archivo) {
+        const tipoOk = /\.(pdf|jpe?g|png)$/i.test(archivo.name);
+        if (!tipoOk || archivo.size > 5 * 1024 * 1024) {
+          estado.textContent = !tipoOk ? 'La boleta debe ser PDF, JPG o PNG.' : 'La boleta pesa más de 5 MB. Prueba con una foto o un PDF más liviano.';
+          estado.dataset.tipo = 'error';
+          return;
+        }
+      }
       boton.disabled = true;
       estado.textContent = 'Enviando…';
       estado.dataset.tipo = '';
+      let mensajeServidor = '';
       try {
-        const datos = Object.fromEntries(new FormData(form));
-        const res = await fetch(form.dataset.endpoint!, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...datos, pagina: location.pathname }),
-        });
+        const datos = new FormData(form);
+        datos.append('pagina', location.pathname);
+        const res = await fetch(form.dataset.endpoint!, { method: 'POST', body: datos });
         const json = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(json.message || 'Error al enviar');
+        if (!res.ok) { mensajeServidor = res.status < 500 ? json.message || '' : ''; throw new Error(); }
         form.reset();
         estado.textContent = '¡Gracias! Recibimos tu solicitud y te contactaremos pronto.';
         estado.dataset.tipo = 'ok';
       } catch {
-        estado.textContent = 'No pudimos enviar el formulario. Escríbenos por WhatsApp o a nuestro correo.';
+        estado.textContent = mensajeServidor || 'No pudimos enviar el formulario. Escríbenos por WhatsApp o a nuestro correo.';
         estado.dataset.tipo = 'error';
       } finally {
         boton.disabled = false;
@@ -95,6 +106,10 @@ const comunas = ['Talca', 'Curicó', 'Linares', 'Constitución', 'Cauquenes', 'P
   .cotizar label > span { font-size: .72rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--gris); }
   .cotizar input, .cotizar select, .cotizar textarea { font: inherit; font-size: .93rem; padding: .6rem .75rem; height: 42px; border: 1.5px solid var(--linea); border-radius: 10px; background: #fff; width: 100%; color: var(--tinta); transition: border-color .15s, box-shadow .15s; }
   .cotizar textarea { height: auto; resize: vertical; }
+  .cotizar input[type=file] { height: auto; padding: .55rem; border-style: dashed; background: #fafcfb; font-size: .85rem; color: var(--gris); cursor: pointer; }
+  .cotizar input[type=file]::file-selector-button { font: inherit; font-weight: 600; font-size: .82rem; margin-right: .75rem; padding: .45rem .9rem; border: 0; border-radius: 8px; background: var(--verde-50); color: var(--verde-600); cursor: pointer; }
+  .cotizar__archivo em { font-style: normal; text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--naranja-600); }
+  .cotizar__archivo small { font-size: .78rem; color: var(--gris); line-height: 1.4; }
   .cotizar select { appearance: none; padding-right: 2rem; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235d6b64' stroke-width='3'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right .75rem center; }
   .cotizar select:invalid, .cotizar select option[value=''] { color: #8a968f; }
   .cotizar input::placeholder, .cotizar textarea::placeholder { color: #9aa6a0; }

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Maxop Headless
  * Description: Convierte este WordPress en el panel de contenido de maxop.cl (Astro). Agrega Servicios, la página "Datos de contacto" y el endpoint del formulario de cotización.
- * Version: 1.4.4
+ * Version: 1.4.6
  * Author: diseñopaginas.cl
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -298,6 +298,29 @@ function maxop_cotizacion(WP_REST_Request $req) {
     }
     if (!is_email($v['email'])) return new WP_Error('email', 'Email no válido.', ['status' => 400]);
 
+    // Boleta de luz opcional (Raul, 10 dic): si viene, PDF, JPG o PNG, máx. 5 MB, adjunta al correo.
+    $f = $req->get_file_params()['boleta'] ?? null;
+    $adjunto = ''; $dir = '';
+    if ($f && ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+    if (in_array($f['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) || $f['size'] > 5 * MB_IN_BYTES) {
+        return new WP_Error('boleta', 'La boleta pesa más de 5 MB. Prueba con una foto o un PDF más liviano.', ['status' => 400]);
+    }
+    if ($f['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) {
+        return new WP_Error('boleta', 'No pudimos recibir la boleta. Inténtalo de nuevo.', ['status' => 400]);
+    }
+    $tipos = ['pdf' => 'application/pdf', 'jpg|jpeg|jpe' => 'image/jpeg', 'png' => 'image/png'];
+    $chk = wp_check_filetype_and_ext($f['tmp_name'], $f['name'], $tipos);
+    if (empty($chk['ext'])) {
+        return new WP_Error('boleta', 'La boleta debe ser PDF, JPG o PNG.', ['status' => 400]);
+    }
+    $dir = trailingslashit(get_temp_dir()) . 'maxop-' . wp_generate_password(12, false);
+    wp_mkdir_p($dir);
+    $adjunto = $dir . '/boleta-' . sanitize_file_name($v['empresa'] ?: 'cliente') . '.' . $chk['ext'];
+    if (!move_uploaded_file($f['tmp_name'], $adjunto)) {
+        return new WP_Error('boleta', 'No pudimos recibir la boleta. Inténtalo de nuevo.', ['status' => 400]);
+    }
+    }
+
     $o = get_option(MAXOP_OPCION, []);
     // Si "Datos de contacto" está vacío se usan los correos pedidos por el cliente (9 dic).
     $para = !empty($o['email_formulario']) ? $o['email_formulario'] : (!empty($o['email']) ? $o['email'] : MAXOP_EMAILS_COTIZACION);
@@ -318,7 +341,8 @@ function maxop_cotizacion(WP_REST_Request $req) {
     $cuerpo = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.45;color:#1a1f1c;max-width:560px">'
         . '<div style="padding:14px 0 10px;border-bottom:3px solid #f2622e"><strong style="font-size:18px;color:#00a82d">Maxop</strong>'
         . '<span style="color:#5d6b64"> · Nueva solicitud de cotización</span></div>'
-        . '<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;margin:14px 0">' . $filas . '</table>'
+        . '<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;margin:14px 0">' . $filas
+        . '<tr><td style="padding:8px 12px;border-bottom:1px solid #e6ebe8;color:#5d6b64;width:150px">Boleta de luz</td><td style="padding:8px 12px;border-bottom:1px solid #e6ebe8;color:#1a1f1c">' . ($adjunto ? 'Adjunta a este correo' : 'No adjuntó') . '</td></tr></table>'
         . '<p style="font-size:12px;color:#8a968f;margin:0">Responde este correo para contestarle directamente a ' . esc_html($v['nombre']) . '.</p></div>';
     $alt = function ($m) use ($texto) { $m->AltBody = $texto; };
     add_action('phpmailer_init', $alt);
@@ -332,9 +356,11 @@ function maxop_cotizacion(WP_REST_Request $req) {
             'From: Web Maxop <' . MAXOP_EMAIL_REMITENTE . '>',
             'Reply-To: ' . $v['nombre'] . ' <' . $v['email'] . '>',
             'Content-Type: text/html; charset=UTF-8',
-        ]
+        ],
+        $adjunto ? [$adjunto] : []
     );
     remove_action('phpmailer_init', $alt);
+    if ($adjunto) { @unlink($adjunto); @rmdir($dir); }
     set_transient($clave, $n + 1, HOUR_IN_SECONDS);
 
     if (!$ok) return new WP_Error('correo', 'No se pudo enviar el correo.', ['status' => 500]);
