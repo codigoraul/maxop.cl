@@ -7,7 +7,7 @@ header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 header('X-Robots-Tag: noindex');
 
-$MODELS     = ['gemini-2.5-flash-lite', 'gemini-2.5-flash'];
+$MODELS     = ['gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-2.5-flash'];
 $PER_MIN    = 8;     // consultas por IP y minuto
 $PER_DAY    = 100;   // consultas por IP y día
 $GLOBAL_DAY = 1200;  // tope global diario
@@ -86,11 +86,21 @@ foreach ($MODELS as $model) {
   curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_POST => true,
     CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'x-goog-api-key: ' . $key], CURLOPT_POSTFIELDS => $body, CURLOPT_TIMEOUT => 30]);
   $resp = curl_exec($ch); $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE); $err = curl_error($ch); curl_close($ch);
-  if ($resp === false || $code >= 400) { $lastErr = "$model http $code $err"; continue; }
+  if ($resp === false || $code >= 400) {
+    $e = json_decode((string) $resp, true);
+    $why = $e['error']['details'][0]['reason'] ?? ($e['error']['status'] ?? $err);
+    $lastErr = "$model $code $why";
+    continue;
+  }
   $data = json_decode($resp, true);
   $reply = trim((string) ($data['candidates'][0]['content']['parts'][0]['text'] ?? ''));
   if ($reply !== '') break;
   $lastErr = "$model respuesta vacía";
 }
-if ($reply === '') { @error_log('[maxop-chat] ' . $lastErr); fallback_reply(); }
+if ($reply === '') {
+  @error_log('[maxop-chat] ' . $lastErr);
+  // Código técnico (sin la clave) para diagnosticar; el visitante no lo ve.
+  echo json_encode(['reply' => 'Ahora mismo no puedo responder. Escríbenos por WhatsApp al +56 9 9432 9729 o usa el formulario de Contacto y te ayudamos enseguida.', 'dbg' => mb_substr($lastErr, 0, 160)], JSON_UNESCAPED_UNICODE);
+  exit;
+}
 reply_json($reply);
