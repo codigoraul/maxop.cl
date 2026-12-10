@@ -101,7 +101,7 @@ const sugerencias = ['¿Qué es el Net Billing?', '¿Cuánto puede ahorrar mi em
 </script>
 
 <style>
-  .chat__burbuja { position: fixed; right: calc(1.25rem + 2px); bottom: calc(1.25rem + 60px + .75rem); z-index: 61; width: 56px; height: 56px; border: 0; border-radius: 50%; background: var(--verde-oscuro); color: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: 0 10px 25px -8px rgba(0,0,0,.45); transition: transform .15s, background .15s; }
+  .chat__burbuja { position: fixed; left: 1.25rem; bottom: 1.25rem; z-index: 61; width: 60px; height: 60px; border: 0; border-radius: 50%; background: var(--verde-oscuro); color: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: 0 10px 25px -8px rgba(0,0,0,.45); transition: transform .15s, background .15s; }
   .chat__burbuja:hover { transform: scale(1.07); background: var(--verde-noche); }
   .chat__burbuja:focus-visible { outline: 3px solid var(--naranja); outline-offset: 3px; }
   .chat__ping { position: absolute; top: -3px; right: -3px; width: 15px; height: 15px; border-radius: 50%; background: #22c55e; border: 2px solid #fff; animation: chat-ping 1.8s ease-in-out infinite; }
@@ -112,7 +112,7 @@ const sugerencias = ['¿Qué es el Net Billing?', '¿Cuánto puede ahorrar mi em
   .chat--abierto .chat__ico-abrir { display: none; }
   .chat--abierto .chat__ico-cerrar { display: block; }
 
-  .chat__panel { position: fixed; right: 1.25rem; bottom: calc(1.25rem + 60px + .75rem + 56px + .75rem); z-index: 70; width: 370px; height: min(540px, calc(100vh - 230px)); min-height: 360px; display: flex; flex-direction: column; background: #fff; border: 1px solid var(--linea); border-radius: 16px; box-shadow: 0 24px 48px -20px rgba(0,0,0,.35); overflow: hidden; font-size: .92rem; }
+  .chat__panel { position: fixed; left: 1.25rem; bottom: calc(1.25rem + 60px + .75rem); z-index: 70; width: 370px; height: min(540px, calc(100vh - 230px)); min-height: 360px; display: flex; flex-direction: column; background: #fff; border: 1px solid var(--linea); border-radius: 16px; box-shadow: 0 24px 48px -20px rgba(0,0,0,.35); overflow: hidden; font-size: .92rem; }
   .chat__panel[hidden] { display: none; }
   .chat__head { display: flex; align-items: center; gap: .7rem; padding: .9rem 1rem; background: var(--verde-oscuro); color: #fff; }
   .chat__head strong { display: block; font-weight: 600; font-size: .98rem; line-height: 1.2; }
@@ -139,7 +139,6 @@ const sugerencias = ['¿Qué es el Net Billing?', '¿Cuánto puede ahorrar mi em
   .chat__pie a { color: var(--verde-600); }
 
   @media (max-width: 640px) {
-    .chat__burbuja { right: calc(1.25rem + 4px); width: 52px; height: 52px; }
     .chat__panel { left: .75rem; right: .75rem; bottom: .75rem; width: auto; height: min(78vh, 600px); }
     .chat--abierto .chat__burbuja { display: none; }
   }
