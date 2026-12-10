@@ -61,6 +61,36 @@ $stamps[] = $now; $stamps = array_slice($stamps, -300);
 @file_put_contents($ipFile, json_encode(array_values($stamps)), LOCK_EX);
 @file_put_contents($gFile, (string) ($gCount + 1), LOCK_EX);
 
+// --- Si el visitante deja un correo o teléfono, se avisa por correo a Maxop ---
+$CORREOS = 'gerardo.ojeda.rojas@gmail.com, contacto@maxop.cl';
+$correoVis = preg_match('/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i', $message, $m1) ? $m1[0] : '';
+$fonoVis = preg_match('/(?:\+?56\s?)?(?:9[\s.-]?\d{4}[\s.-]?\d{4}|\d{2}[\s.-]?\d{3}[\s.-]?\d{4})/', $message, $m2) ? trim($m2[0]) : '';
+if ($correoVis !== '' || $fonoVis !== '') {
+  $marca = $tmp . '/maxop_chat_lead_' . md5($ip . '|' . strtolower($correoVis) . '|' . preg_replace('/\D/', '', $fonoVis));
+  if (!is_file($marca) || filemtime($marca) < $now - 86400) {
+    @touch($marca);
+    $h = function ($t) { return htmlspecialchars((string) $t, ENT_QUOTES, 'UTF-8'); };
+    $filas = '';
+    foreach ($history as $x) {
+      $quien = (($x['role'] ?? '') === 'model') ? 'Asistente' : 'Visitante';
+      $filas .= '<p style="margin:0 0 8px"><strong>' . $quien . ':</strong> ' . nl2br($h(mb_substr((string) ($x['text'] ?? ''), 0, 1000))) . '</p>';
+    }
+    $filas .= '<p style="margin:0 0 8px"><strong>Visitante:</strong> ' . nl2br($h($message)) . '</p>';
+    $pagina = $h($_SERVER['HTTP_REFERER'] ?? 'maxop.cl');
+    $html = '<div style="font-family:Arial,sans-serif;font-size:14px;color:#222;max-width:620px">'
+      . '<div style="background:#0d4a30;color:#fff;padding:14px 18px;border-bottom:3px solid #f2622e;font-size:18px;font-weight:bold">Maxop · Nuevo contacto desde el chat</div>'
+      . '<table style="border-collapse:collapse;width:100%;margin:14px 0">'
+      . ($correoVis ? '<tr><td style="padding:6px 10px;background:#f6f9f7;width:120px"><strong>Correo</strong></td><td style="padding:6px 10px">' . $h($correoVis) . '</td></tr>' : '')
+      . ($fonoVis ? '<tr><td style="padding:6px 10px;background:#f6f9f7;width:120px"><strong>Teléfono</strong></td><td style="padding:6px 10px">' . $h($fonoVis) . '</td></tr>' : '')
+      . '<tr><td style="padding:6px 10px;background:#f6f9f7"><strong>Página</strong></td><td style="padding:6px 10px">' . $pagina . '</td></tr>'
+      . '</table><div style="border-top:1px solid #e4e4e4;padding-top:12px"><strong>Conversación</strong><br><br>' . $filas . '</div></div>';
+    $cab = "MIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\nFrom: Chat web Maxop <contacto@maxop.cl>\r\n";
+    if ($correoVis !== '' && filter_var($correoVis, FILTER_VALIDATE_EMAIL)) $cab .= 'Reply-To: ' . $correoVis . "\r\n";
+    $asunto = '=?UTF-8?B?' . base64_encode('Nuevo contacto desde el chat de maxop.cl') . '?=';
+    @mail($CORREOS, $asunto, $html, $cab, '-fcontacto@maxop.cl');
+  }
+}
+
 $system = @include __DIR__ . '/chat-conocimiento.php';
 if (!is_string($system) || $system === '') {
   $system = 'Eres el asistente de Maxop, empresa de ingeniería eléctrica de Linares (Región del Maule, Chile) especializada en proyectos fotovoltaicos para empresas. Responde en español de Chile, breve, y deriva a WhatsApp +56 9 9432 9729 o al formulario de Contacto.';
