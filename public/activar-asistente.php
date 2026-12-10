@@ -10,10 +10,10 @@ $lista = (leer($OUT) !== '' || leer($IN) !== '');
 $msg = ''; $tono = '';
 if (!$lista && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
   $k = trim((string) ($_POST['clave'] ?? ''));
-  if (strpos($k, 'AIza') !== 0) { $msg = 'La clave debe empezar por «AIza». Revísala.'; $tono = 'mal'; }
+  if (strlen($k) < 20 || !preg_match('/^[A-Za-z0-9._-]+$/', $k)) { $msg = 'Esa clave no parece válida. Revísala.'; $tono = 'mal'; }
   else {
-    $ch = curl_init('https://generativelanguage.googleapis.com/v1beta/models?key=' . urlencode($k));
-    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20]);
+    $ch = curl_init('https://generativelanguage.googleapis.com/v1beta/models');
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20, CURLOPT_HTTPHEADER => ['x-goog-api-key: ' . $k]]);
     $r = curl_exec($ch); $c = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
     if ($r === false || $c !== 200) { $msg = 'Google no aceptó esa clave. Revisa que esté copiada completa.'; $tono = 'mal'; }
     else {
@@ -38,7 +38,7 @@ button{width:100%;margin-top:12px;padding:12px;border:0;border-radius:999px;back
 <?php if ($lista): ?>
   <div class="msg ok">✅ El asistente está activo. La clave está guardada en el servidor y no se puede ver ni cambiar desde aquí.</div>
 <?php else: ?>
-  <p>Pega la clave de Gemini (empieza por <strong>AIza</strong>). Se crea gratis en <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.</p>
+  <p>Pega la clave de Gemini (empieza por <strong>AIza</strong> o <strong>AQ.</strong>). Se crea gratis en <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.</p>
   <form method="post" autocomplete="off"><input name="clave" type="password" placeholder="AIza..." required><button type="submit">Activar asistente</button></form>
 <?php endif; ?>
 <?php if ($msg): ?><div class="msg <?= $tono ?>"><?= htmlspecialchars($msg, ENT_QUOTES, 'UTF-8') ?></div><?php endif; ?>
