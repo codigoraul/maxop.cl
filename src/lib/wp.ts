@@ -124,6 +124,11 @@ export async function getEnergia(): Promise<{ sectores: Sector[]; netBilling: Se
         };
       })
     : energiaRespaldo;
+  // Beneficio que pidió el cliente en las 3 landings de sector (agro, industria y comercio).
+  const EXCEDENTES = 'Excedentes a otras cuentas (mismo RUT y distribuidora)';
+  for (const e of todos) {
+    if (e.slug !== 'net-billing' && !e.beneficios.some((b) => /otras cuentas/i.test(b))) e.beneficios = [...e.beneficios, EXCEDENTES];
+  }
   const netBilling = todos.find((e) => e.slug === 'net-billing') ?? energiaRespaldo.find((e) => e.slug === 'net-billing')!;
   return { sectores: todos.filter((e) => e.slug !== 'net-billing'), netBilling };
 }
