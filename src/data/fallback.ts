@@ -32,7 +32,7 @@ export const contacto: Contacto = {
   slides: [
     {
       titulo: 'Proyectos fotovoltaicos para la Región del Maule',
-      bajada: 'Paneles solares y proyectos Net Billing para agroindustria, industria y comercio en Talca, Curicó y Linares.',
+      bajada: 'Reduce los costos eléctricos de tu industria, agroindustria o local comercial con proyectos fotovoltaicos de alto rendimiento y a la medida, según el histórico de consumos y considerando ampliaciones futuras.',
       imagen: { url: '/img/hero/tecnico-paneles-solares.webp', alt: 'Técnico instalando paneles solares en techo industrial' },
       imagenMovil: '/img/hero/tecnico-paneles-solares-900.webp',
       espejo: true,
@@ -66,7 +66,7 @@ export const servicios: Servicio[] = [
     destacado: true,
     orden: 1,
     seoTitulo: 'Proyectos fotovoltaicos para empresas en el Maule | Maxop',
-    seoDescripcion: 'Paneles solares y plantas fotovoltaicas para empresas en Talca, Curicó y Linares. Net Billing, TE4 SEC y mantenimiento. Cotiza tu proyecto.',
+    seoDescripcion: 'Paneles solares y plantas fotovoltaicas para empresas de toda la Región del Maule. Net Billing, TE4 SEC y mantenimiento. Cotiza tu proyecto.',
   },
   {
     slug: 'instalador-certificado-sec-clase-a',

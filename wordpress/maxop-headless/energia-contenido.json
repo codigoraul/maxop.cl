@@ -75,8 +75,8 @@
   "slug": "locales-comerciales",
   "orden": 3,
   "icono": "tienda",
-  "titulo": "Proyectos fotovoltaicos para comercio y PyMEs",
-  "nombreCorto": "Proyectos FV para comercio y PyMEs",
+  "titulo": "Proyectos fotovoltaicos comerciales",
+  "nombreCorto": "Proyectos FV comerciales",
   "bajada": "Baja la cuenta de luz de tu local, supermercado, oficina o bodega con energía solar.",
   "beneficios": [
    "Ahorro en la cuenta de luz desde el primer mes",
@@ -87,7 +87,7 @@
   "contenido": "<p>Instalamos <strong>paneles solares para empresas</strong> en locales comerciales, supermercados, strip centers, oficinas, colegios, clínicas y bodegas, con retorno de inversión calculado sobre tu boleta real.</p>\n<p>El comercio consume la mayor parte de su energía de día, en climatización, refrigeración e iluminación. Por eso la energía solar calza muy bien con su horario y permite bajar la cuenta de luz desde el primer mes.</p>\n<h2>Para quién es</h2>\n<ul><li>Supermercados, minimarkets y ferreterías.</li><li>Strip centers y locales comerciales.</li><li>Oficinas, colegios, clínicas y centros médicos.</li><li>Bodegas y centros de distribución.</li><li>Hoteles, restaurantes y servicios.</li></ul>\n<h2>Qué incluye</h2>\n<ul><li>Evaluación sin costo con tu última boleta.</li><li>Diseño a la medida del espacio disponible en tu techo.</li><li>Equipos con garantía y respaldo en Chile.</li><li>Instalación rápida, coordinada con tu horario de atención.</li><li>Tramitación Net Billing y declaración TE4 SEC.</li><li>Monitoreo y mantenimiento.</li></ul>\n<h2>Preguntas frecuentes</h2>\n<h3>¿Cuánto espacio necesito?</h3>\n<p>Depende de la potencia. Como referencia, una planta de 10 kW ocupa cerca de 50 a 60 m² de techo. En la visita técnica revisamos tu caso.</p>\n<h3>¿Tengo que cerrar el local durante la instalación?</h3>\n<p>No. La mayor parte del trabajo se hace en el techo y la conexión final se coordina en un horario que no afecte la atención.</p>\n<h3>¿Puedo usar los excedentes en otro local de mi empresa?</h3>\n<p>Sí. Con Net Billing puedes redistribuir las inyecciones hacia otras cuentas de luz asociadas al mismo RUT de la empresa o del propietario, siempre que sean de la misma compañía distribuidora.</p>",
   "seo": {
    "kw": "paneles solares para empresas",
-   "titulo": "Paneles solares para comercio y PyMEs en el Maule | Maxop",
+   "titulo": "Paneles solares para comercio en el Maule | Maxop",
    "desc": "Energía solar para locales comerciales, supermercados, oficinas y bodegas en la Región del Maule. Ahorro desde el primer mes y Net Billing.",
    "sin": "paneles solares comerciales, energía solar para pymes, paneles solares para locales",
    "rel": [
@@ -123,7 +123,7 @@
   "seo": {
    "kw": "proyectos net billing",
    "titulo": "Proyectos Net Billing para empresas en el Maule | Maxop",
-   "desc": "Cómo funciona el Net Billing para empresas: inyección de excedentes, plantas solares hasta 300 kW y declaración TE4 SEC en Talca, Curicó y Linares.",
+   "desc": "Cómo funciona el Net Billing para empresas: inyección de excedentes, plantas solares hasta 300 kW y declaración TE4 SEC en toda la Región del Maule.",
    "sin": "net billing empresas, generación distribuida, ley net billing",
    "rel": [
     [

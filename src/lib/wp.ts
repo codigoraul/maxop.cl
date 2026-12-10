@@ -126,6 +126,13 @@ export async function getEnergia(): Promise<{ sectores: Sector[]; netBilling: Se
     : energiaRespaldo;
   // Beneficio que pidió el cliente en las 3 landings de sector (agro, industria y comercio).
   const EXCEDENTES = 'Excedentes a otras cuentas (mismo RUT y distribuidora)';
+  // Cliente (10 dic): no encasillar a las PyMEs solo en comercio.
+  const sinPymes = (t?: string) => t?.replace(/para comercio y PyMEs/gi, 'comerciales').replace(/ y PyMEs/gi, '');
+  for (const e of todos) {
+    e.titulo = sinPymes(e.titulo)!;
+    e.nombreCorto = sinPymes(e.nombreCorto)!;
+    e.seoTitulo = sinPymes(e.seoTitulo);
+  }
   for (const e of todos) {
     if (e.slug !== 'net-billing' && !e.beneficios.some((b) => /otras cuentas/i.test(b))) e.beneficios = [...e.beneficios, EXCEDENTES];
   }
