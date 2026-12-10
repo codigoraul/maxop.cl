@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Maxop Headless
  * Description: Convierte este WordPress en el panel de contenido de maxop.cl (Astro). Agrega Servicios, la página "Datos de contacto" y el endpoint del formulario de cotización.
- * Version: 1.4.2
+ * Version: 1.4.4
  * Author: diseñopaginas.cl
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -303,8 +303,25 @@ function maxop_cotizacion(WP_REST_Request $req) {
     $para = !empty($o['email_formulario']) ? $o['email_formulario'] : (!empty($o['email']) ? $o['email'] : MAXOP_EMAILS_COTIZACION);
     $para = array_values(array_filter(array_map('trim', explode(',', $para)), 'is_email')) ?: explode(', ', MAXOP_EMAILS_COTIZACION);
 
-    $cuerpo = "Nueva solicitud de cotización desde maxop.cl\n\n";
-    foreach ($campos as $k => $l) if ($v[$k] !== '') $cuerpo .= "$l: {$v[$k]}\n";
+    // Texto plano (alternativa) y HTML sobrio con una tabla de dos columnas.
+    $texto = "Nueva solicitud de cotización desde maxop.cl\n\n";
+    $filas = '';
+    foreach ($campos as $k => $l) {
+        if ($v[$k] === '') continue;
+        $texto .= "$l: {$v[$k]}\n";
+        $valor = nl2br(esc_html($v[$k]));
+        if ($k === 'email') $valor = '<a href="mailto:' . esc_attr($v[$k]) . '" style="color:#008a24">' . esc_html($v[$k]) . '</a>';
+        if ($k === 'telefono') $valor = '<a href="tel:' . esc_attr(preg_replace('/[^+\d]/', '', $v[$k])) . '" style="color:#008a24">' . esc_html($v[$k]) . '</a>';
+        $filas .= '<tr><td style="padding:8px 12px;border-bottom:1px solid #e6ebe8;color:#5d6b64;width:150px;vertical-align:top">' . esc_html($l) . '</td>'
+            . '<td style="padding:8px 12px;border-bottom:1px solid #e6ebe8;color:#1a1f1c">' . $valor . '</td></tr>';
+    }
+    $cuerpo = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.45;color:#1a1f1c;max-width:560px">'
+        . '<div style="padding:14px 0 10px;border-bottom:3px solid #f2622e"><strong style="font-size:18px;color:#00a82d">Maxop</strong>'
+        . '<span style="color:#5d6b64"> · Nueva solicitud de cotización</span></div>'
+        . '<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;margin:14px 0">' . $filas . '</table>'
+        . '<p style="font-size:12px;color:#8a968f;margin:0">Responde este correo para contestarle directamente a ' . esc_html($v['nombre']) . '.</p></div>';
+    $alt = function ($m) use ($texto) { $m->AltBody = $texto; };
+    add_action('phpmailer_init', $alt);
 
     $ok = wp_mail(
         $para,
@@ -314,8 +331,10 @@ function maxop_cotizacion(WP_REST_Request $req) {
             // Remitente del propio dominio: lo firman el SPF y el DKIM de maxop.cl y no cae en spam.
             'From: Web Maxop <' . MAXOP_EMAIL_REMITENTE . '>',
             'Reply-To: ' . $v['nombre'] . ' <' . $v['email'] . '>',
+            'Content-Type: text/html; charset=UTF-8',
         ]
     );
+    remove_action('phpmailer_init', $alt);
     set_transient($clave, $n + 1, HOUR_IN_SECONDS);
 
     if (!$ok) return new WP_Error('correo', 'No se pudo enviar el correo.', ['status' => 500]);
