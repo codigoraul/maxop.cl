@@ -6,7 +6,7 @@ import CtaBand from '../../components/CtaBand.astro';
 import { getServicios } from '../../lib/wp';
 const servicios = await getServicios();
 ---
-<Base title="Servicios de ingeniería eléctrica y energía solar | Maxop" description="Generación fotovoltaica, instalador SEC Clase A, eficiencia energética, calidad de energía, puesta a tierra y más para empresas agrícolas, industriales y comerciales de la Región del Maule.">
+<Base title="Servicios de ingeniería eléctrica y energía solar | Maxop" description="Proyectos fotovoltaicos, instalador SEC Clase A, eficiencia energética, calidad de energía y puesta a tierra para empresas de la Región del Maule.">
   <PageHero titulo="Servicios" bajada="Ingeniería eléctrica y energía solar para empresas: desde la asesoría y el diseño hasta la construcción, operación y mantenimiento." migas={[{ href: '', label: 'Servicios' }]} />
   <section class="seccion"><div class="contenedor grid grid--3">{servicios.map((s) => <ServiceCard servicio={s} />)}</div></section>
   <CtaBand titulo="¿Necesitas un servicio que no está en la lista?" texto="Cuéntanos tu proyecto eléctrico y te ayudamos a resolverlo." />

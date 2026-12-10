@@ -25,6 +25,8 @@ const bloque = `# BEGIN Maxop Astro
 Options -Indexes
 DirectoryIndex index.html index.php
 ErrorDocument 404 /404.html
+# La versión de prueba ya no se usa: todo /prueba/ redirige a la página equivalente del sitio.
+RedirectMatch 301 ^/prueba(?:/(.*))?$ /$1
 <IfModule mod_headers.c>
   <FilesMatch "\\.html$">
     Header set Cache-Control "no-cache, must-revalidate"

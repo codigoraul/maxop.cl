@@ -33,7 +33,8 @@ export const contacto: Contacto = {
     {
       titulo: 'Proyectos fotovoltaicos para la Región del Maule',
       bajada: 'Paneles solares y proyectos Net Billing para agroindustria, industria y comercio en Talca, Curicó y Linares.',
-      imagen: { url: '/img/hero/tecnico-paneles-solares.jpg', alt: 'Técnico instalando paneles solares en techo industrial' },
+      imagen: { url: '/img/hero/tecnico-paneles-solares.webp', alt: 'Técnico instalando paneles solares en techo industrial' },
+      imagenMovil: '/img/hero/tecnico-paneles-solares-900.webp',
       espejo: true,
       botonTexto: 'Ver soluciones solares',
       botonUrl: '/energia-solar/',

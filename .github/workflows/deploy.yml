@@ -61,6 +61,8 @@ jobs:
           lftp --env-password -u "$FTP_USERNAME" "$FTP_SERVER" -e "$CONF
             cd public_html || echo '(ya estamos en public_html)';
             mirror --reverse --verbose --parallel=3 --exclude-glob .git* dist/ .;
+            # El index.php del WordPress antiguo de la raíz ya no se usa: se renombra (no se borra).
+            cls -1 index.php && mv index.php index.php.wordpress-viejo || echo '(sin index.php antiguo)';
             cls -1 index.html || exit 1;
             bye"
         env:
