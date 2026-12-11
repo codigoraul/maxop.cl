@@ -3,19 +3,16 @@ import { remoto } from '../data/fallback';
 import type { Articulo } from '../lib/types';
 interface Props { articulo: Articulo }
 const { articulo: a } = Astro.props;
-const fecha = a.fecha ? new Date(a.fecha).toLocaleDateString('es-CL', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
 ---
 <a href={`/${a.slug}/`} class="tarjeta art">
   {a.imagen && <img src={a.imagen.url} data-fb={remoto(a.imagen.url)} onerror="this.onerror=null;this.src=this.dataset.fb" alt={a.imagen.alt} loading="lazy" width="600" height="380" />}
-  {fecha && <time datetime={a.fecha}>{fecha}</time>}
   <h3>{a.titulo}</h3>
   <p>{a.extracto}</p>
 </a>
 <style>
   .art { padding: 0; overflow: hidden; text-decoration: none; color: inherit; display: flex; flex-direction: column; }
   .art img { aspect-ratio: 16 / 10; object-fit: cover; width: 100%; }
-  .art time, .art h3, .art p { margin-inline: 1.5rem; }
-  .art time { margin-top: 1.1rem; font-size: .82rem; color: var(--gris); }
-  .art h3 { margin-top: .35rem; }
+  .art h3, .art p { margin-inline: 1.5rem; }
+  .art h3 { margin-top: 1.1rem; }
   .art p { color: var(--gris); font-size: .95rem; margin-bottom: 1.5rem; }
 </style>
