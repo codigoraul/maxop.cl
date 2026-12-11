@@ -164,8 +164,16 @@ export async function getContacto(): Promise<Contacto> {
       (merged as Record<string, unknown>)[k] = v;
     }
   }
-  // La portada (slider) es fija en el código: no se administra desde WP.
-  merged.slides = fb.contacto.slides;
+  // Portada editable en WP (Datos de contacto). Sin diapositivas en WP => las del código.
+  // Diapositiva sin foto en WP => la foto actual del código (con su versión móvil).
+  const wpSlides = Array.isArray(data.slides) ? data.slides.filter((sl) => sl && sl.titulo) : [];
+  merged.slides = wpSlides.length
+    ? wpSlides.map((sl, i) => {
+        const ref = fb.contacto.slides[i] ?? fb.contacto.slides[0];
+        if (sl.imagen?.url) return { ...ref, ...sl, imagenMovil: undefined, espejo: false, posicion: undefined };
+        return { ...ref, ...sl, imagen: ref.imagen };
+      })
+    : fb.contacto.slides;
   return merged;
 }
 

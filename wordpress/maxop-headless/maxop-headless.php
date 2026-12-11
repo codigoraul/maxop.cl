@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Maxop Headless
  * Description: Convierte este WordPress en el panel de contenido de maxop.cl (Astro). Agrega Servicios, la página "Datos de contacto" y el endpoint del formulario de cotización.
- * Version: 1.4.6
+ * Version: 1.4.7
  * Author: diseñopaginas.cl
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -117,6 +117,18 @@ function maxop_campos(): array {
             'comuna' => ['Comuna', 'text', 'Ej: Linares'],
             'horario' => ['Horario de atención', 'text', 'Ej: Lunes a viernes, 9:30 a 18:00'],
         ],
+        'Portada: diapositiva 1' => [
+            'slide1_titulo' => ['Título', 'text', 'Es el título principal de la página. Conviene que diga "proyectos fotovoltaicos".'],
+            'slide1_bajada' => ['Texto bajo el título', 'textarea', 'Una o dos frases.'],
+            'slide1_boton_texto' => ['Texto del botón', 'text', 'Ej: Ver soluciones solares'],
+            'slide1_boton_url' => ['Enlace del botón', 'text', 'Ej: /energia-solar/ o /servicios/'],
+        ],
+        'Portada: diapositiva 2' => [
+            'slide2_titulo' => ['Título', 'text', 'Deja vacío para ocultar esta diapositiva.'],
+            'slide2_bajada' => ['Texto bajo el título', 'textarea', 'Una o dos frases.'],
+            'slide2_boton_texto' => ['Texto del botón', 'text', 'Ej: Ver soluciones solares'],
+            'slide2_boton_url' => ['Enlace del botón', 'text', 'Ej: /energia-solar/ o /servicios/'],
+        ],
         'Publicación automática (solo para el diseñador web, no modificar)' => [
             'github_token' => ['Token de GitHub', 'password', 'Déjalo vacío para conservar el que ya está guardado.'],
         ],
@@ -226,6 +238,27 @@ function maxop_pagina_ajustes() {
     <?php
 }
 
+/** Diapositivas de la portada para el sitio (foto vacía => el sitio usa la foto actual). */
+function maxop_slides(array $o): array {
+    $slides = [];
+    for ($i = 1; $i <= 2; $i++) {
+        if (empty($o["slide{$i}_titulo"])) continue;
+        $img = null;
+        if (!empty($o["slide{$i}_imagen"])) {
+            $url = wp_get_attachment_image_url((int) $o["slide{$i}_imagen"], 'full');
+            if ($url) $img = ['url' => $url, 'alt' => (string) get_post_meta((int) $o["slide{$i}_imagen"], '_wp_attachment_image_alt', true) ?: $o["slide{$i}_titulo"]];
+        }
+        $slides[] = [
+            'titulo' => $o["slide{$i}_titulo"],
+            'bajada' => $o["slide{$i}_bajada"] ?? '',
+            'imagen' => $img,
+            'botonTexto' => $o["slide{$i}_boton_texto"] ?? '',
+            'botonUrl' => $o["slide{$i}_boton_url"] ?? '',
+        ];
+    }
+    return $slides;
+}
+
 /* =========================================================
  * 3. REST: GET /maxop/v1/ajustes  y  POST /maxop/v1/cotizacion
  * ========================================================= */
@@ -252,6 +285,7 @@ add_action('rest_api_init', function () {
                 'instagram' => $o['instagram'] ?? '',
                 'aniosExperiencia' => (int) ($o['anios_experiencia'] ?? 0) ?: null,
                 'zonaCobertura' => $zona,
+                'slides' => maxop_slides($o),
             ];
         },
     ]);
@@ -717,4 +751,25 @@ add_action('admin_init', function () {
         wp_update_post(['ID' => $p->ID, 'post_content' => wp_slash($txt2)]);
     }
     update_option('maxop_fix_textos_1', '1');
+});
+
+/* Una sola vez (1.4.7): carga en el panel los textos actuales de la portada. */
+add_action('admin_init', function () {
+    if (get_option('maxop_slides_init_147') === '1' || !current_user_can('manage_options')) return;
+    $o = get_option(MAXOP_OPCION, []);
+    $o = array_merge($o, [
+        'slide1_titulo' => 'Proyectos fotovoltaicos para la Región del Maule',
+        'slide1_bajada' => 'Reduce los costos eléctricos de tu industria, agroindustria o local comercial con proyectos fotovoltaicos de alto rendimiento y a la medida, según el histórico de consumos y considerando ampliaciones futuras.',
+        'slide1_imagen' => '',
+        'slide1_boton_texto' => 'Ver soluciones solares',
+        'slide1_boton_url' => '/energia-solar/',
+        'slide2_titulo' => 'Instalaciones eléctricas en baja y media tensión',
+        'slide2_bajada' => 'Instaladores certificados SEC Clase A, desde la asesoría hasta la operación y el mantenimiento.',
+        'slide2_imagen' => '',
+        'slide2_boton_texto' => 'Ver servicios',
+        'slide2_boton_url' => '/servicios/',
+    ]);
+    remove_all_filters('sanitize_option_' . MAXOP_OPCION);
+    update_option(MAXOP_OPCION, $o);
+    update_option('maxop_slides_init_147', '1');
 });
